@@ -227,6 +227,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .pvreset{position:absolute;right:8px;top:8px;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font-size:17px;line-height:1;padding:0;box-shadow:0 2px 0 var(--ink)}
 .passbtn{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--yellow);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 3px 0 var(--ink);font-size:14px;color:var(--ink);margin-top:14px}
 .passbtn span{font-size:12.5px}.passbtn.on{background:#fff3c4}
+.passbtn.half{margin-top:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:10px 12px;text-align:left;font-size:13px}.passbtn.half span{font-size:12px}
 .passlist{text-align:left;margin:8px 0;padding-left:18px;font-size:13px;line-height:1.6}
 .attn{font-size:20px;margin:6px 0}.stamps{display:flex;justify-content:center;align-items:flex-start;gap:7px;margin:10px 0 4px}
 .stamps span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute)}
@@ -305,7 +306,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 23;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 24;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -934,10 +935,9 @@ function renderShop() {
   const d = day(); let h = '<div class="top"><h1>상점</h1>' + pillHTML() + '</div>';
   h += '<h3>랜덤박스<button data-act="odds">확률 보기</button></h3><div class="row4">' + CONFIG.boxes.map((b, i) => '<button class="bx ' + b.cls + '" data-box="' + i + '"' + (boxPool(b.min).length ? '' : ' disabled') + '><img src="' + ART.box[i] + '" alt=""><b>' + b.name + '</b><small>' + (boxPool(b.min).length ? b.sub : '다 모았어요') + '</small><span class="btn sm">' + LEAF + b.cost + '</span></button>').join('') + '</div>';
   h += '<h3>오늘의 상점<small>' + Math.round(CONFIG.dealOff * 100) + '% 할인 · 자정에 바뀌어요</small></h3><div class="deal">' + deals().map(it => '<button class="it" data-deal="' + it.id + '"' + (isOwned(it) ? ' disabled' : '') + '><canvas width="24" height="24"></canvas>' + (isOwned(it) ? '<span class="pr own">보유</span>' : '<span class="pr">' + LEAF + dealPrice(it) + ' <s>' + priceOf(it) + '</s></span>') + '<i class="rb" style="background:' + rarColor(it) + '"></i></button>').join('') + '</div>';
-  h += '<h3>무료 나뭇잎</h3><div class="free">' +
-    '<div class="fr"><div><b>광고 보기</b><small>+' + CONFIG.adLeaves + ' · 오늘 ' + d.ads + '/' + CONFIG.adsPerDay + '</small></div><button class="btn sm" id="adBtn" data-act="ad"' + (d.ads >= CONFIG.adsPerDay || adBusy ? ' disabled' : '') + '>보기</button></div></div>';
-  { const on = passOn(), trial = !S.passTrialUsed;
-    h += '<button class="passbtn' + (on ? ' on' : '') + '" data-act="passinfo"><b>' + (on ? '자유이용권 이용중' : '자유이용권') + '</b><span>' + (on ? (S.pass.cancel ? fmtDate(S.pass.next) + '까지' : '자세히') : trial ? CONFIG.pass.trialDays + '일 무료로 시작' : '월 ' + fmt(CONFIG.pass.krw) + '원') + ' ›</span></button>'; }
+  { const on = passOn(), trial = !S.passTrialUsed;   // 자유이용권은 광고 보기 왼쪽 칸
+    h += '<h3>자유이용권 · 무료 나뭇잎</h3><div class="free"><button class="passbtn half' + (on ? ' on' : '') + '" data-act="passinfo"><b>' + (on ? '자유이용권 이용중' : '자유이용권') + '</b><span>' + (on ? (S.pass.cancel ? fmtDate(S.pass.next) + '까지' : '자세히') : trial ? CONFIG.pass.trialDays + '일 무료로 시작' : '월 ' + fmt(CONFIG.pass.krw) + '원') + ' ›</span></button>' +
+      '<div class="fr"><div><b>광고 보기</b><small>+' + CONFIG.adLeaves + ' · 오늘 ' + d.ads + '/' + CONFIG.adsPerDay + '</small></div><button class="btn sm" id="adBtn" data-act="ad"' + (d.ads >= CONFIG.adsPerDay || adBusy ? ' disabled' : '') + '>보기</button></div></div>'; }
   h += '<h3>나뭇잎 충전<small>테스트판: 돈이 나가지 않아요</small></h3><div class="row4">' + CONFIG.bundles.map((b, i) => '<button class="bn" data-bundle="' + i + '"><b>' + LEAF + b.n + '</b><span class="won">' + fmt(b.krw) + '원</span></button>').join('') + '</div>';
   $('s-shop').innerHTML = h;
   $('s-shop').querySelectorAll('[data-deal]').forEach(b => thumb(b.querySelector('canvas'), ITEM[b.dataset.deal]));
@@ -1159,7 +1159,8 @@ function start(hotData) {
   day(); surTick(); healthUI(); idleLine();
   loadArt().then(() => { refresh(); requestAnimationFrame(loop); if (!S.tut) tutorial(0); widgetFont(); whenFree(() => { checkForgive(); attend(); pushWidget(); scheduleNotifs(); }); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { scheduleNotifs(); if (Update && !adBusy) setTimeout(() => { if (document.hidden) Update.apply().catch(() => {}); }, 400); } });
-  if (Update) setTimeout(() => Update.status().then(r => { if (r.pending) toast('새 버전을 받았어요. 앱을 나갔다 오면 바뀌어요'); }).catch(() => {}), 9000);   // 앱을 나갈 때 최신 상태로 알림을 다시 건다   // 앱을 열면 그날 출석은 자동으로 된다
+  if (Update) { let told = false; const tell = r => { if (r && r.pending && !told) { told = true; toast('새 버전을 받았어요. 앱을 나갔다 오면 바뀌어요'); } };
+    setTimeout(() => Update.status().then(tell).catch(() => {}), 9000); try { Update.addListener('ready', tell); } catch (e) {} }   // 앱을 나갈 때 최신 상태로 알림을 다시 건다   // 앱을 열면 그날 출석은 자동으로 된다
   if (NATIVE) { if (S.healthLinked) syncHealth(false);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && S.healthLinked) syncHealth(false); });
     setInterval(() => { if (!document.hidden && S.healthLinked) syncHealth(false); }, 30000); }

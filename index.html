@@ -306,7 +306,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 25;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 26;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -348,12 +348,25 @@ function addDog(id, slot, name, rar, o) { const k = slot + '|' + (o.shape || '')
 [['기본', null, -1, 0], ['구름 위', 'cloud', 1, 60], ['바닷가', 'beach', 1, 60], ['벚꽃길', 'blossom', 1, 60], ['눈 오는 길', 'snow', 1, 60], ['밤 도시', 'city', 2, 80], ['우주', 'space', 3, 100],
  ['단풍길', 'autumn', 1, 60], ['비 오는 날', 'rain', 1, 60], ['노을 언덕', 'sunset', 2, 80], ['유채꽃밭', 'canola', 1, 60], ['바닷속', 'sea', 2, 80], ['사막', 'desert', 1, 60], ['캠핑장', 'camp', 2, 80], ['크리스마스 마을', 'xmas', 3, 100]]
   .forEach((a, i) => ITEMS.push({ id: 'bg' + i, who: 'bg', slot: 'bg', name: a[0], key: a[1], rar: a[2], price: a[3] }));
+/* 색이 거의 같은 변형 정리: 이름이 '바탕 · ○○ 포인트/끈/매듭'처럼 작은 포인트 색만 다른 것은 바탕마다 하나만 남긴다.
+   세트에 든 것 > 포인트 없는 것 > 하얀 포인트 > 먼저 나온 것 순으로 남기고, 지워진 것은 남은 것으로 이어받는다(가진 것·입은 것도 load에서 바뀐다).
+   사람 옷(위 · 아래 조합)과 개 조끼(줄 색이 잘 보인다), 악세서리는 건드리지 않는다. */
+const SET_RAW = [['bg1', 'h193', 't322', 'o651', 'dh132'], ['bg2', 'h225', 't14', 'o31', 'dv206'], ['bg3', 'h13', 't29', 'o39', 'dh9'], ['bg4', 'h314', 't12', 'o30', 'dh1'], ['bg5', 'h328', 't19', 'o264', 'dv7'],
+  ['bg6', 'h313', 't40', 'o43', 'dv8'], ['bg7', 'h132', 't25', 'o14', 'dv202'], ['bg8', 'h322', 't36', 'o23', 'dv1'], ['bg9', 'h274', 't15', 'o19', 'dt6'], ['bg10', 'h127', 't30', 'o22', 'dh10'],
+  ['bg11', 'h201', 't35', 'o748', 'dh11'], ['bg12', 'h04', 't900', 'o900', 'dv204'], ['bg13', 'h218', 't03', 'o405', 'dv3'], ['bg14', 'h247', 't214', 'o38', 'dh7']];
+(function () {
+  const AL = ART.alias = ART.alias || {}, keepIds = new Set(SET_RAW.flat().map(id => AL[id] || id)), grp = {};
+  ITEMS.forEach(it => { if (!['hair', 'hat', 'dhat', 'dtail'].includes(it.slot) || it.rar < 0) return; const k = it.slot + '|' + it.name.split(' · ')[0]; (grp[k] = grp[k] || []).push(it); });
+  const score = it => keepIds.has(it.id) ? 0 : !it.name.includes(' · ') ? 1 : it.name.includes('· 하얀') ? 2 : 3, gone = new Set();
+  Object.values(grp).forEach(L => { if (L.length < 2) return; const best = L.slice().sort((a, b) => score(a) - score(b))[0];
+    L.forEach(it => { if (it !== best && !keepIds.has(it.id)) { AL[it.id] = best.id; gone.add(it.id); } }); });
+  for (let i = ITEMS.length - 1; i >= 0; i--) if (gone.has(ITEMS[i].id)) ITEMS.splice(i, 1);
+  Object.keys(AL).forEach(k => { let v = AL[k], n = 0; while (AL[v] && n++ < 5) v = AL[v]; AL[k] = v; });   // 예전 별칭이 지워진 것을 가리키면 끝까지 따라간다
+})();
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 /* 세트: 네 가지를 다 모으면 그 배경이 열린다. 배경만 바로 사면 세트 값의 2배 */
 const priceOf0 = it => it.rar < 0 ? 0 : (it.price != null ? it.price : CONFIG.price[it.rar]);
-const SETS = [['bg1', 'h193', 't322', 'o651', 'dh132'], ['bg2', 'h225', 't14', 'o31', 'dv206'], ['bg3', 'h13', 't29', 'o39', 'dh9'], ['bg4', 'h314', 't12', 'o30', 'dh1'], ['bg5', 'h328', 't19', 'o264', 'dv7'],
-  ['bg6', 'h313', 't40', 'o43', 'dv8'], ['bg7', 'h132', 't25', 'o14', 'dv202'], ['bg8', 'h322', 't36', 'o23', 'dv1'], ['bg9', 'h274', 't15', 'o19', 'dt6'], ['bg10', 'h127', 't30', 'o22', 'dh10'],
-  ['bg11', 'h201', 't35', 'o748', 'dh11'], ['bg12', 'h04', 't900', 'o900', 'dv204'], ['bg13', 'h218', 't03', 'o405', 'dv3'], ['bg14', 'h247', 't214', 'o38', 'dh7']]
+const SETS = SET_RAW
   .map(a => ({ bg: a[0], items: a.slice(1).map(id => (ART.alias || {})[id] || id).filter(id => ITEM[id]) })).filter(x => ITEM[x.bg] && x.items.length === 4);
 const SETOF = {};
 SETS.forEach(x => { x.cost = x.items.reduce((n, id) => n + priceOf0(ITEM[id]), 0); ITEM[x.bg].price = x.cost * 2; SETOF[x.bg] = x; });

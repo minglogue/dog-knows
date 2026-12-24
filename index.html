@@ -123,6 +123,11 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .bn .won{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px}
 /* 미션 */
 .mcard{padding:6px 14px}
+.mcard{overflow:hidden}
+.mi.pop{animation:mipop .33s ease-in forwards}.mi.rise{animation:mirise .38s ease-out}
+@keyframes mipop{0%{background:transparent}35%{background:#fff3c4;transform:scale(1.02)}100%{background:#fff3c4;opacity:0;transform:translateY(-14px)}}
+@keyframes mirise{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:none}}
+.qprog{display:flex;align-items:center;gap:8px;padding:0 18px;margin-top:-4px}.qprog .mini{flex:1;height:7px}.qprog .mini i{background:var(--yellow,#f7d35b)}.qprog small{color:var(--mute);font-size:11px;white-space:nowrap}
 .mcard.hot{background:var(--cream)}
 .mi{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:2px dashed var(--line)}
 .mi:first-child{border-top:0}
@@ -257,6 +262,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
       <div class="homeR">
         <div class="say"><div class="face"><canvas id="face" width="11" height="11"></canvas></div><div class="bubble" id="bubble">…</div></div>
         <div class="love"><b id="dogName">???</b><span class="heart">♥</span><div class="mini"><i id="loveBar"></i></div><small id="loveText"></small></div>
+        <div class="qprog" id="qprog" hidden><div class="mini"><i id="qprogBar"></i></div><small id="qprogText"></small></div>
         <div class="card today">
           <div class="trow"><span id="todayLabel">오늘 걸음</span><b id="stepBig">0</b></div>
           <div class="bar"><i id="stepBar"></i><span id="marks"></span></div>
@@ -306,7 +312,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 26;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 27;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -690,6 +696,7 @@ function renderHome() {
   else { const n = attStreak(); $('loveBar').style.width = ((n % 10 || (n ? 10 : 0)) * 10) + '%'; $('loveText').textContent = '연속 출석 ' + n + '일'; }
   $('petTag').hidden = !(petReady() || surNeedsPet());
   const qn = qAvail(); document.querySelectorAll('.qb').forEach((b, i) => b.classList.toggle('on', i < qn));
+  { const show = S.dogs.length < CONFIG.maxDogs && S.dogs.every(x => x.known); $('qprog').hidden = !show; if (show) { $('qprogBar').style.width = Math.min(100, S.qTaps / CONFIG.qGoal * 100) + '%'; $('qprogText').textContent = '새 모르는개까지 ' + S.qTaps + ' / ' + CONFIG.qGoal; } }
   const act = surActive(), ok = surWon().length;
   $('surChip').classList.toggle('on', !!act || ok > 0); $('surChip').textContent = ok ? '깜짝 미션 성공! 받기' : act ? '깜짝 미션 ' + left(act.e) : '';
   const fc = $('face').getContext('2d'); fc.clearRect(0, 0, 11, 11); rows(fc, DOG_TOP, -1, 1, dogPal(dogLook()));
@@ -699,7 +706,8 @@ function renderHome() {
 const petReady = () => Date.now() - (S.lastPet || 0) >= CONFIG.petCooldownH * 3600000;
 let bubbleT = 0;
 function say(text) { $('bubble').textContent = text; clearTimeout(bubbleT); bubbleT = setTimeout(idleLine, 6000); }
-function idleLine() { const dog = S.dogs[S.dog], L = dog.known ? LINES : LINES_EARLY; $('bubble').textContent = L[Math.floor(Math.random() * L.length)]; }
+let lastThought = '';   // 이름을 모르는 개는 아래 말풍선도 머리 위 생각과 같은 말을 보여 준다
+function idleLine() { const dog = S.dogs[S.dog]; if (!dog.known) { $('bubble').textContent = lastThought || (lastThought = pick(LINES_EARLY)); return; } $('bubble').textContent = LINES[Math.floor(Math.random() * LINES.length)]; }
 /* 장면에서 개나 아이를 누르면 반응한다 (나뭇잎은 주지 않는다) */
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const BARK = ['멍!', '왈!', '멍멍!', '(킁킁)', '헥헥'], KIDSAY = ['안녕!', '헤헤', '가자!', '♪', '좋아!'];
@@ -710,13 +718,13 @@ function tapKid(x, y) { tapCount(); buzz('light'); hopK = HOP.length - 1; floatU
 const THOUGHTS = ['간식…', '저 냄새 뭐지', '산책 좋아', '또 걷고 싶다', '…졸려', '배고파', '저 나무 마음에 들어', '꼬리가 저절로 흔들려', '오늘 기분 좋다', '어디까지 가지?', '발바닥이 간질간질', '같이 걸으니까 좋다', '물 마시고 싶다', '저건 뭐지?'];
 const THOUGHT_BG = { night: ['달이 따라온다', '밤공기 좋다'], dawn: ['아침 냄새다'], rain: ['비 냄새 좋아', '발이 젖었어'], snow: ['눈이다!', '발이 차가워'], xmas: ['눈이다!', '반짝반짝하다'], sea: ['물고기다!', '둥둥'], space: ['둥둥 떠 있다', '별이 많다'], beach: ['모래가 따뜻해', '파도 소리'], blossom: ['꽃잎이 코에 붙었어'], autumn: ['낙엽 밟는 소리 좋아'], city: ['불빛이 많다'], desert: ['모래 냄새', '목말라'], camp: ['고기 냄새!', '모닥불 따뜻해'], canola: ['노란 냄새'], sunset: ['하늘이 주황색이야'], cloud: ['폭신폭신하다'] };
 let thinkT = 0, thinkNext = 0;
-function think(text) { const e = $('think'), dg = S.dogs[S.dog]; if (dg && !dg.known && text[0] !== '(') text = '(' + text.replace(/[!…]+$/, '') + ')'; e.textContent = text; e.classList.add('on'); clearTimeout(thinkT); thinkT = setTimeout(() => e.classList.remove('on'), 3800); thinkNext = Date.now() + 14000 + Math.random() * 12000; }
+function think(text) { const e = $('think'), dg = S.dogs[S.dog]; if (dg && !dg.known && text[0] !== '(') text = '(' + text.replace(/[!…]+$/, '') + ')'; e.textContent = text; if (dg && !dg.known) { lastThought = text; $('bubble').textContent = text; clearTimeout(bubbleT); bubbleT = setTimeout(idleLine, 6000); } e.classList.add('on'); clearTimeout(thinkT); thinkT = setTimeout(() => e.classList.remove('on'), 3800); thinkNext = Date.now() + 14000 + Math.random() * 12000; }
 function thinkTick(key) { const now = Date.now(); if (!thinkNext) { thinkNext = now + 5000; return; } if (now < thinkNext) return; const extra = THOUGHT_BG[key] || []; think(pick(extra.length && Math.random() < 0.4 ? extra : THOUGHTS)); }
 /* 물음표 공은 장면 위쪽을 천천히 떠다닌다 (개와 아이, 오른쪽 위 버튼은 피한다) */
 function floatOrbs() { const t = performance.now() / 1000; document.querySelectorAll('.qb.on').forEach((b, i) => { b.style.left = (5 + 62 * (0.5 + 0.5 * Math.sin(t * (0.23 + i * 0.06) + i * 2.1))) + '%'; b.style.top = (20 + 20 * (0.5 + 0.5 * Math.sin(t * (0.37 + i * 0.08) + i * 1.3))) + '%'; }); }
 function petDog() {
   const d = day(), dog = S.dogs[S.dog], L = dog.known ? LINES : LINES_EARLY; let text = L[Math.floor(Math.random() * L.length)];
-  if (petReady()) { buzz('medium'); d.p++; dog.love++; S.lastPet = Date.now(); text += '  (친밀도 +1)'; surPet(); hearts(); }
+  if (petReady()) { buzz('medium'); if (!dog.known) think(text); d.p++; dog.love++; S.lastPet = Date.now(); text += '  (친밀도 +1)'; surPet(); hearts(); }
   else if (surNeedsPet()) { surPet(); text = '(꼬리를 흔든다) 깜짝 미션 쓰다듬기!'; hearts(); }
   else { const mleft = Math.ceil((S.lastPet + CONFIG.petCooldownH * 3600000 - Date.now()) / 60000); text = '아까 쓰다듬었어요. ' + (mleft >= 60 ? Math.floor(mleft / 60) + '시간 ' : '') + (mleft % 60) + '분 뒤에 또 쓰다듬을 수 있어요.'; }
   say(text); surTick(); save(); refresh();
@@ -1004,12 +1012,12 @@ let mTab = 'm';
 const chainKey = (cat, li) => cat + ':' + periodKey(cat) + ':' + li;
 function row(name, v, g, r, state, attr, sub) {   // state: 'go' 받기, 'ing' 진행 중, 'done'
   const pct = Math.min(100, g ? v / g * 100 : 0);
-  return '<div class="mi"><div class="g"><b>' + name + '</b><div class="mini"><i style="width:' + pct + '%"></i></div><small>' + (sub || fmt(Math.min(v, g)) + ' / ' + fmt(g)) + '</small></div><span class="rw">' + LEAF + r + '</span>' +
+  return '<div class="mi"' + (attr ? ' ' + attr.replace('data-claim', 'data-row') : '') + '><div class="g"><b>' + name + '</b><div class="mini"><i style="width:' + pct + '%"></i></div><small>' + (sub || fmt(Math.min(v, g)) + ' / ' + fmt(g)) + '</small></div><span class="rw">' + LEAF + r + '</span>' +
     (state === 'go' ? '<button class="btn sm" ' + attr + '>받기</button>' : state === 'done' ? '<span class="st"><span class="done">✓</span></span>' : '<span class="st">진행 중</span>') + '</div>';
 }
 function chainRows(cat, m) {
   return CHAINS[cat].map((ch, li) => { const idx = S.chain[chainKey(cat, li)] || 0, x = ch.list[idx];
-    if (!x) return '<div class="mi"><div class="g"><b>' + ch.line + ' 미션 완료</b><small>' + ch.list.length + '단계를 모두 깼어요</small></div><span class="st"><span class="done">✓</span></span></div>';
+    if (!x) return '<div class="mi" data-row="c|' + cat + '|' + li + '"><div class="g"><b>' + ch.line + ' 미션 완료</b><small>' + ch.list.length + '단계를 모두 깼어요</small></div><span class="st"><span class="done">✓</span></span></div>';
     return row(x.n, m[x.m], x.g, x.r, m[x.m] >= x.g ? 'go' : 'ing', 'data-claim="c|' + cat + '|' + li + '"', (idx + 1) + '/' + ch.list.length + '단계 · ' + fmt(Math.min(m[x.m], x.g)) + ' / ' + fmt(x.g)); }).join('');
 }
 const spKey = s => s.id + '@' + (s.once ? 'once' : yr());
@@ -1160,7 +1168,9 @@ $('main').addEventListener('click', e => {
   else if (d.dog) { S.dog = +d.dog; save(); refresh(); }
   else if (d.box) openBox(+d.box);
   else if (d.bundle) { const b = CONFIG.bundles[+d.bundle]; giveLeaves(b.n, '(테스트 결제) 나뭇잎 +' + b.n); refresh(); }
-  else if (d.claim) claim(d.claim);
+  else if (d.claim) { const rowEl = t.closest('.mi'), code = d.claim; if (!rowEl || rowEl.classList.contains('pop')) return; t.disabled = true;   // 반짝하고 사라진 뒤, 새 미션이 아래에서 올라온다
+    const rc = t.getBoundingClientRect(); burst(rc.left + rc.width / 2, rc.top + rc.height / 2, ['#ffd24d', '#7ccf6a', '#ffffff'], 10, 36); rowEl.classList.add('pop');
+    setTimeout(() => { claim(code); const nr = $('s-mission').querySelector('[data-row="' + code + '"]'); if (nr) nr.classList.add('rise'); }, 330); }
   else if (d.mtab) { mTab = d.mtab; renderMission(); }
   else if (d.dev) devAct(d.dev);
   else if (d.act === 'shop') go('shop'); else if (d.act === 'buyall') buyAll(); else if (d.act === 'tryreset') { TRY = {}; picked = null; if (passOn()) { lentIds().forEach(id => unwearLent(ITEM[id].slot)); save(); } renderCloset(); renderAlert(); } else if (d.act === 'passinfo') passInfo(); else if (d.act === 'odds') showOdds(); else if (d.act === 'more') { shown += 100; renderCloset(); } else if (d.act === 'attend') attend(); else if (d.act === 'ad') watchAd();

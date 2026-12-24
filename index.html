@@ -312,7 +312,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 27;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 28;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -997,14 +997,15 @@ function whenFree(fn) { if ($('overlay').classList.contains('on')) setTimeout(()
 const TUTOR = [
   ['모르는개와 산책해요', '내가 걸은 만큼 아이와 모르는개가 같이 걸어요.<br>걸음 수는 폰이 센 것을 가져와요.', null],
   ['나뭇잎을 모아요', '하루 5,000보와 10,000보에 나뭇잎을 하나씩 받아요.<br>미션과 출석으로도 모을 수 있어요.<br>모은 나뭇잎으로 옷과 배경을 사요.', 'leaf'],
-  ['조금씩 친해져요', '걸을수록, 쓰다듬을수록 친해져요.<br>충분히 친해지면 이름을 알려 줘요.<br>떠다니는 물음표 공도 눌러 보세요.', 'heart'],
+  ['조금씩 친해져요', '걸을수록, 쓰다듬을수록 친해져요.<br>이름을 모를 때는 괄호 속 생각만 보여요.<br>충분히 친해지면 이름을 알려 줘요.', 'heart'],
+  ['물음표 공을 터뜨려요', '이름을 알게 되면 물음표 공이 떠다녀요.<br>3,000보에 하나씩, 하루 세 개까지 나와요.<br>100개를 터뜨리면 새 모르는개가 나타나요.', 'q'],
   ['매일 만나요', '앱을 열면 출석이 돼요.<br>연속 출석을 이어 가면 뱃지를 받아요.<br>홈 화면에 위젯도 올릴 수 있어요.', 'dots']];
 function tutorial(i) {
   i = i || 0; const [t, body, emo] = TUTOR[i], last = i === TUTOR.length - 1, done = () => { S.tut = 1; save(); if (NATIVE && !S.healthLinked) syncHealth(true); };
   modal('<canvas class="tutpic" width="120" height="56"></canvas><h2>' + t + '</h2><p>' + body + '</p><div class="tutdots">' + TUTOR.map((_, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('') + '</div>',
     last ? [['시작하기', done]] : [['건너뛰기', done, 'white'], ['다음', () => tutorial(i + 1)]],
     m => { const c = m.querySelector('canvas').getContext('2d'); c.imageSmoothingEnabled = false; const key = bgKey(S.eq.bg); c.save(); c.translate(0, -48); drawBG(c, key, 0, 0); drawPair(c, 0, key, 'both', kidLook(), dogLook());
-      if (emo === 'heart') rows(c, W_HEART, 46, 70, W_EMO); else if (emo === 'dots') rows(c, W_DOTS, 40, 72, W_EMO); else if (emo === 'leaf') rows(c, ['..oo.', '.oGGo', 'oGLGo', 'oLGo.', 'ooo..'], 47, 71, { o: '#3d3550', G: '#3f9a3a', L: '#b8ec8a' }); c.restore(); });
+      if (emo === 'heart') rows(c, W_HEART, 46, 70, W_EMO); else if (emo === 'dots') rows(c, W_DOTS, 40, 72, W_EMO); else if (emo === 'q') rows(c, ['..ooo..', '.oYYYo.', 'oYoooYo', 'oYYYoYo', 'oYYoYYo', 'oYYYYYo', 'oYYoYYo', '.oYYYo.', '..ooo..'], 70, 58, { o: '#3d3550', Y: '#ffd24d' }); else if (emo === 'leaf') rows(c, ['..oo.', '.oGGo', 'oGLGo', 'oLGo.', 'ooo..'], 47, 71, { o: '#3d3550', G: '#3f9a3a', L: '#b8ec8a' }); c.restore(); });
 }
 
 /* ===== 미션 ===== */
@@ -1108,7 +1109,7 @@ function renderDev() {
   p.innerHTML = '<div><b>개발자 전용</b> (출시 때 삭제) · ' + (NATIVE ? srcName() + ': ' + healthStatus + ' · 오늘 ' + fmt(healthToday) + '보' + (adInfo ? ' · 광고: ' + adInfo : '') : '웹 미리보기') + '</div>' +
     '<div class="rowb">' + btn('s100', '+100보') + btn('s1000', '+1,000보') + btn('s5000', '+5,000보') + btn('past', '어제·그제 만보') + '</div>' +
     '<div class="rowb">' + btn('leaf', '나뭇잎 +100') + btn('passend', '이용권 지금 끝내기') + btn('att', '출석 끊김 테스트') + btn('sur', '깜짝 미션 지금') + btn('q', '물음표 +10번 (' + S.qTaps + ')') + btn('name', '이름 공개') + '</div>' +
-    '<div class="rowb">' + btn('upd', '업데이트 확인 (화면 ' + WEB_V + ')') + btn('tod', '시간대: ' + ({ '': '자동', dawn: '새벽', day: '낮', night: '밤' })[S.tod]) + (NATIVE ? btn('sync', '걸음 새로고침') + btn('src', '걸음 출처 바꾸기 (지금: ' + srcName() + ')') + btn('hcopen', '헬스 커넥트 설정') + btn('adst', '광고 상태') + btn('notitest', '알림 시험 (15초 뒤)') : btn('sensor', sensorOn ? '흔들림 센서 끄기' : '흔들림 센서 켜기')) + btn('reset', '처음부터') + btn('off', '개발자 모드 끄기') + '</div>';
+    '<div class="rowb">' + btn('upd', '업데이트 확인 (화면 ' + WEB_V + ')') + btn('tut', '튜토리얼 다시 보기') + btn('tod', '시간대: ' + ({ '': '자동', dawn: '새벽', day: '낮', night: '밤' })[S.tod]) + (NATIVE ? btn('sync', '걸음 새로고침') + btn('src', '걸음 출처 바꾸기 (지금: ' + srcName() + ')') + btn('hcopen', '헬스 커넥트 설정') + btn('adst', '광고 상태') + btn('notitest', '알림 시험 (15초 뒤)') : btn('sensor', sensorOn ? '흔들림 센서 끄기' : '흔들림 센서 켜기')) + btn('reset', '처음부터') + btn('off', '개발자 모드 끄기') + '</div>';
 }
 function devAct(a) {
   if (a[0] === 's' && +a.slice(1)) testSteps(+a.slice(1));
@@ -1123,6 +1124,7 @@ function devAct(a) {
   else if (a === 'sync') syncHealth(true);
   else if (a === 'src') { S.src = S.src === 'sh' ? 'hc' : 'sh'; healthOK = false; healthErr = ''; healthStatus = '아직 연결하지 않음'; healthToday = 0; save(); toast('걸음 출처: ' + srcName()); syncHealth(true); }
   else if (a === 'notitest') { if (Notify) Notify.permission({ ask: true }).then(r => { if (!r.granted) { toast('알림이 꺼져 있어요. 폰 설정에서 허용해 주세요'); return; } Notify.schedule({ items: notifItems().concat([{ id: 999, at: Date.now() + 15000, title: '알림 시험', body: '이 알림이 보이면 잘 되는 거예요.' }]) }); toast('15초 뒤에 알림이 와요. 앱을 내려 두세요'); }); }
+  else if (a === 'tut') tutorial(0);
   else if (a === 'upd') { if (Update) { toast('확인하는 중…'); Update.check().then(r => toast(r.last + (r.pending ? ' · 앱을 나갔다 오면 바뀌어요' : ''))).catch(() => toast('확인하지 못했어요')); } }
   else if (a === 'hcopen') { if (HC) HC.open().catch(() => toast('헬스 커넥트 설정을 열지 못했어요')); }
   else if (a === 'adst') { if (Ads) Ads.status().then(r => { adInfo = (r.test ? '테스트 광고' : '실제 광고') + (r.ready ? ' 준비됨' : r.loading ? ' 불러오는 중' : ' 없음 ' + (r.error || '')); renderDev(); }); }

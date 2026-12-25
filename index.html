@@ -260,6 +260,10 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .stline{text-align:left;background:var(--cream);border:2px solid var(--line);border-radius:12px;padding:9px 12px;margin:6px 0;font-size:13px;line-height:1.5}.stline.lock{color:var(--mute);text-align:center;border-style:dashed;background:none;font-size:12px}
 .mrow.sn{grid-template-columns:auto 1fr auto;gap:0 10px}.mrow.sn canvas{grid-row:1/3;width:44px;height:36px;image-rendering:pixelated}.mrow.sn b{grid-column:2}.mrow.sn small{grid-column:2}.mrow.sn .price{grid-row:1/3;grid-column:3;font-weight:700}.mrow.sn:disabled{opacity:.5}.favh{color:var(--coral);font-style:normal}
 #modal .mrow.sn canvas{width:44px;height:36px;margin:0;border:0;border-radius:0;background:none}
+.pkh{font-size:13px;display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;text-align:left}.pkh small{color:var(--mute);font-weight:400;font-size:11px}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dgc{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:5px 2px 4px;font:inherit;min-width:0;position:relative}.dgc.eq{background:#fff3c4}.dgc.no{opacity:.4;border-style:dashed}
+.dgc b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgc small{display:block;font-size:10px;color:var(--mute)}
+#modal .dgc canvas{width:44px;height:44px;margin:0 auto;border:0;border-radius:8px;background:#eef7ff;display:block;image-rendering:pixelated}.stline .btn{margin-top:6px}
 </style>
 </head>
 <body>
@@ -416,6 +420,8 @@ const I18N = (() => {
     '지금 들어오면 깜짝 미션이 시작돼요.': 'Open now to start a surprise mission.', '같이 산책하러 가요.': "Let's go for a walk.", '연속 출석을 이어가요!': 'Keep your streak going!', '알림 시험': 'Test notification', '이 알림이 보이면 잘 되는 거예요.': 'If you see this, it works.',
     // 이야기, 간식
     '해피는 원래 파란 대문 집 마당에 살았어요.': "Buddy used to live in the yard of a house with a blue gate.", '어느 날 이삿짐 트럭이 왔어요. 해피는 같이 타는 줄 알고 꼬리를 흔들었어요.': "One day a moving truck came. Buddy wagged his tail, sure he was going too.", '트럭이 떠난 뒤에도 해피는 대문 앞에서 사흘을 기다렸어요.': "After the truck left, Buddy waited by the gate for three days.", '그 뒤로 해피는 트럭 소리가 나면 끝까지 따라 달렸어요. 한 번도 그 트럭이 아니었어요.': "From then on, Buddy chased every truck he heard, all the way. It was never that truck.", '요즘 해피는 트럭이 지나가도 따라가지 않아요. 대신 당신 발소리가 들리면 일어나요.': "These days Buddy lets the trucks go by. He gets up when he hears your footsteps instead.", '메리는 시장에서 나물 파는 할머니와 살았어요.': "Daisy lived with an old woman who sold greens at the market.", '할머니는 메리에게 꼭 생선 한 토막을 남겨 줬어요. 메리는 좌판 밑에서 하루 종일 기다렸어요.': "Grandma always saved Daisy a piece of fish. Daisy waited under the stall all day long.", '어느 겨울 아침, 할머니는 구급차를 타고 갔어요. 메리는 타지 못했어요.': "One winter morning, Grandma left in an ambulance. Daisy wasn't allowed in.", '메리는 지금도 가끔 그 시장에 가요. 좌판 자리에는 다른 사람이 앉아 있어요.': "Daisy still goes back to that market sometimes. Someone else sits where the stall was.", '메리는 이제 시장 대신 당신과 걷는 길로 와요. 그래도 나물 냄새가 나면 잠깐 멈춰요.': "Now Daisy comes to the road she walks with you, not the market. She still stops for a second when she smells greens.", '뽀삐는 공사장 옆 풀숲에서 태어났어요. 다섯 형제 중 막내였어요.': "Tucker was born in the weeds by a construction site, the smallest of five.", '비가 많이 온 밤, 어미는 새끼를 한 마리씩 물어서 옮겼어요. 뽀삐 차례에 어미는 돌아오지 않았어요.': "One night of heavy rain, his mother carried the pups away one by one. When it was Tucker's turn, she didn't come back.", '뽀삐는 혼자 크는 법을 배웠어요. 사람이 손을 들면 먼저 피하는 것도요.': "Tucker learned to grow up alone. He also learned to duck when a hand went up.", '그래서 당신이 처음 손을 내밀었을 때 뽀삐는 한참 망설였어요.': "So the first time you held out your hand, Tucker hesitated for a long while.", '뽀삐는 아직도 비 오는 밤이 무서워요. 하지만 이제는 기다릴 사람이 있다는 걸 알아요.': "Tucker is still scared of rainy nights. But now he knows there is someone to wait for.", '이야기': "Story", '이름을 알게 되면 이야기가 열려요.': "The story opens once you learn its name.", '간식': "Treat", '간식 주기': "Give a treat", '개껌': "Chew Bone", '고구마': "Sweet Potato", '생선 간식': "Fish Treat", '소고기 육포': "Beef Jerky", '오늘은 배가 불러요. 내일 또 줘요.': "Full for today. Try again tomorrow.", '이거 제일 좋아!': "My favorite!", '또 줘!': "More!", '꼬리가 멈추질 않아': "Can't stop wagging", '냠냠': "Nom nom", '맛있다': "Yummy", '고마워': "Thanks",
+    // 개 무리와 형제들 사연
+    '대장': "Chief", '누렁이': "Rusty", '점박이': "Patch", '꼬맹이': "Pip", '파란 대문 집': "The Blue Gate House", '시장 좌판': "The Market Stall", '공사장 다섯 형제': "Five Pups by the Building Site", '만난 개들': "Dogs you met", '개를 누르면 그 개와 같이 걸어요.': "Tap a dog to walk with it.", '걷다 보면 물음표 공이 떠다녀요.': "Mystery balls float by as you walk.", '21개를 터뜨리면 새 모르는개가 나타나요.': "Pop 21 and a new dog shows up.", '대장은 다섯 형제 중 첫째였어요. 젖을 먹을 때도 동생들이 다 물 때까지 기다렸어요.': "Chief was the first of five. Even at feeding time he waited until the little ones had latched on.", '비가 쏟아진 밤, 어미는 대장을 제일 먼저 물어 옮겼어요. 대장은 새 자리에서 동생들이 올 곳을 몸으로 데워 놨어요.': "On the night the rain came down, their mother carried Chief first. In the new spot he lay down to warm the place where the others would sleep.", '넷째가 왔을 때 어미는 숨을 몰아쉬고 있었어요. 그래도 막내를 데리러 다시 빗속으로 나갔어요.': "When the fourth pup arrived, their mother was out of breath. She still went back into the rain for the last one.", '큰길 쪽에서 끼익 하는 소리가 났어요. 대장은 아침까지 입구에 서 있었어요. 어미도 막내도 오지 않았어요.': "A screech came from the main road. Chief stood at the entrance until morning. Neither his mother nor the smallest one came.", '대장은 지금도 길을 건너면 꼭 뒤를 돌아봐요. 다 건넜는지 하나씩 세는 버릇이에요.': "Chief still looks back every time he crosses a road. It's a habit, counting to make sure everyone made it.", '누렁이는 형제 중에 제일 많이 먹고 제일 먼저 잠들었어요.': "Rusty ate the most of all the pups and fell asleep first.", '그 밤에도 누렁이는 자고 있었어요. 눈을 떴을 때는 벌써 새 자리였고, 옆에 대장만 있었어요.': "He slept through that night too. When he opened his eyes he was already somewhere new, with only Chief beside him.", '아침에 누렁이는 배가 고파서 울었어요. 젖을 줄 어미가 없다는 걸 그때는 몰랐어요.': "In the morning Rusty cried because he was hungry. He didn't know yet that there was no mother left to feed him.", '누렁이는 식당 뒷문에서 먹을 것을 얻는 법을 제일 먼저 배웠어요. 형제들을 거기로 데려간 것도 누렁이였어요.': "Rusty was the first to learn how to get scraps at the diner's back door. He was the one who led the others there.", '누렁이는 지금도 밥을 조금 남겨요. 늦게 오는 누가 있을까 봐서요.': "Rusty still leaves a little food in the bowl. In case someone shows up late.", '점박이는 귀만 갈색이에요. 어미랑 똑같은 귀였어요.': "Only Patch's ears are brown. They were exactly like his mother's.", '그 밤 어미 입에 물려 가면서 점박이는 뒤를 봤어요. 풀숲에 막내 혼자 남아 있었어요.': "That night, dangling from his mother's mouth, Patch looked back. The smallest one was alone in the weeds.", '점박이는 막내가 울던 소리를 기억해요. 빗소리보다 작았어요.': "Patch remembers the sound of the little one crying. It was quieter than the rain.", '날이 개고 점박이는 혼자 풀숲으로 돌아갔어요. 물이 다 쓸고 가서 아무도 없었어요.': "When the sky cleared, Patch went back to the weeds alone. The water had washed everything away. No one was there.", '점박이는 작은 개를 보면 지금도 한참 따라가요. 냄새를 맡아 보고는 돌아와요.': "Patch still follows any small dog for a long way. He takes one sniff, then turns back.", '꼬맹이는 넷째였어요. 막내가 태어나기 전까지는 꼬맹이가 제일 작았어요.': "Pip was the fourth. Until the last one was born, Pip was the smallest.", '그 밤 꼬맹이는 막내 옆에 붙어 있었어요. 어미가 왔을 때 더 가까이 있던 건 꼬맹이였어요.': "That night Pip was pressed up against the littlest pup. When their mother came, Pip was the one closer to her.", '어미는 꼬맹이를 물었어요. 꼬맹이는 그게 자기 차례가 아니었던 것 같다고 오래 생각했어요.': "Their mother picked up Pip. For a long time Pip thought it hadn't really been his turn.", '꼬맹이는 한동안 형제들 맨 끝에서 걸었어요. 누가 자리를 바꿔 달라고 하면 바로 비켜 줬어요.': "For a while Pip walked at the very back of the pack. If anyone wanted his spot, he moved right away.", '어느 날 꼬맹이는 당신과 걷는 뽀삐를 봤어요. 그날 처음으로 꼬리를 끝까지 들었어요.': "One day Pip saw Tucker walking with you. That was the first day he held his tail all the way up.",
     // 개발자
     '개발자 전용': 'Developer only', '개발자 모드를 켰어요': 'Developer mode on', '개발자 모드를 껐어요': 'Developer mode off', '개발자 모드 끄기': 'Dev mode off', '걸음 새로고침': 'Refresh steps', '어제·그제 만보': '10K yesterday', '나뭇잎 +100': 'Leaves +100',
     '이용권 지금 끝내기': 'End pass now', '출석 끊김 테스트': 'Break streak', '깜짝 미션 지금': 'Surprise now', '알림 시험 (15초 뒤)': 'Test notification (15s)', '헬스 커넥트 설정': 'Health Connect settings', '광고 상태': 'Ad status', '흔들림 센서 켜기': 'Shake sensor on',
@@ -427,7 +433,7 @@ const I18N = (() => {
   const RULES = [
     R(n + '보 걷기', a => 'Walk ' + a + ' steps'), R('이번 주 ' + n + '보', a => a + ' steps this week'), R('이번 달 ' + n + '보', a => a + ' steps this month'), R('누적 ' + n + '보', a => a + ' steps in total'), R('하루 ' + n + '보', a => a + ' steps in a day'),
     R(n + '보 넘긴 날 ' + n + '일', (a, b) => b + ' days over ' + a + ' steps'), R(n + '보 넘긴 날', a => 'Days over ' + a + ' steps'), R(n + '일 연속 ' + n + '보', (a, b) => b + ' steps, ' + a + ' days in a row'), R('출석 ' + n + '일', a => 'Check in ' + a + ' days'),
-    R('누적 출석 ' + n + '일', a => a + ' check-ins in total'), R('쓰다듬기 ' + n + '번', a => 'Pet ' + a + (a === '1' ? ' time' : ' times')), R('누적 쓰다듬기 ' + n + '번', a => 'Pet ' + a + ' times in total'), R('친밀도 ' + n, a => 'Friendship ' + a), R('(.+)의 이야기', a => tr(a) + "'s story"), R('친밀도 ' + n + '에 열려요', a => 'Opens at friendship ' + a), R('친밀도 \\+' + n, a => 'Friendship +' + a), R('오늘 ' + n + ' / ' + n + ' · 친밀도가 올라요', (a, b) => 'Today ' + a + ' / ' + b + ' · raises friendship'), R('제일 좋아하는 간식이었어요!  \\(친밀도 \\+' + n + '\\)', a => 'That was its favorite!  (friendship +' + a + ')'), R('맛있게 먹었어요\\.  \\(친밀도 \\+' + n + '\\)', a => 'It enjoyed that.  (friendship +' + a + ')'),
+    R('누적 출석 ' + n + '일', a => a + ' check-ins in total'), R('쓰다듬기 ' + n + '번', a => 'Pet ' + a + (a === '1' ? ' time' : ' times')), R('누적 쓰다듬기 ' + n + '번', a => 'Pet ' + a + ' times in total'), R('친밀도 ' + n, a => 'Friendship ' + a), R('(.+)의 이야기', a => tr(a) + "'s story"), R('친밀도 ' + n + '에 열려요', a => 'Opens at friendship ' + a), R(n + ' 미리 열기', a => a + ' Open early'), R('만난 개 ' + n + ' · 이름을 아는 개 ' + n, (a, b) => 'Met ' + a + ' · names known ' + b), R('친밀도 \\+' + n, a => 'Friendship +' + a), R('오늘 ' + n + ' / ' + n + ' · 친밀도가 올라요', (a, b) => 'Today ' + a + ' / ' + b + ' · raises friendship'), R('제일 좋아하는 간식이었어요!  \\(친밀도 \\+' + n + '\\)', a => 'That was its favorite!  (friendship +' + a + ')'), R('맛있게 먹었어요\\.  \\(친밀도 \\+' + n + '\\)', a => 'It enjoyed that.  (friendship +' + a + ')'),
     R('광고 ' + n + '번 보기', a => 'Watch ' + a + (a === '1' ? ' ad' : ' ads')), R('깜짝 미션 ' + n + '개 완료', a => 'Finish ' + a + ' surprise missions'), R('아이템 ' + n + '개 모으기', a => 'Collect ' + a + ' items'), R('아이템 ' + n + '개', a => a + ' items'),
     R('헤어 ' + n + '개 모으기', a => 'Collect ' + a + ' hairstyles'), R('모자 ' + n + '개 모으기', a => 'Collect ' + a + ' hats'), R('옷 ' + n + '개 모으기', a => 'Collect ' + a + ' outfits'), R('전설 아이템 ' + n + '개 갖기', a => 'Own ' + a + ' legendary item'),
     R('배경 ' + n + '개 사기', a => 'Buy ' + a + ' scene'), R('배경 ' + n + '개 모으기', a => 'Collect ' + a + ' scenes'), R('배경 ' + n + '개 전부 모으기', a => 'Collect all ' + a + ' scenes'), R('랜덤박스 ' + n + '개 열기', a => 'Open ' + a + ' boxes'), R('전설 상자 ' + n + '개 열기', a => 'Open ' + a + ' Legend Box'),
@@ -499,12 +505,12 @@ const CONFIG = {
     { name: '전설상자', sub: '전설 확정', cost: 80, min: 3, odds: [0, 0, 0, 100], cls: 'lg' }],
   pass: { krw: 5900, days: 30, trialDays: 7 },   // 모든 아이템 이용권: 한 달 자동 결제. 무료 체험은 출시 초 몇 달만 7일, 사용자가 쌓이면 3일로 줄인다
   bundles: [{ n: 10, krw: 1500 }, { n: 30, krw: 3900 }, { n: 60, krw: 6900 }, { n: 120, krw: 12000 }],
-  qEvery: 3000, qPerDay: 3, qGoal: 100, qLeafChance: 0.1, maxDogs: 3,   // 물음표 말풍선
+  qEvery: 3000, qPerDay: 3, qGoal: 21, qLeafChance: 0.1, maxDogs: 3,   // 물음표 말풍선
   surprisePerDay: 2,
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 42;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 43;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -571,7 +577,8 @@ SETS.forEach(x => { x.cost = x.items.reduce((n, id) => n + priceOf0(ITEM[id]), 0
 const SLOTS = { p: [['hair', '헤어'], ['hat', '모자'], ['acc', '악세서리'], ['out', '옷']], d: [['dhat', '모자'], ['dout', '옷'], ['dsock', '양말'], ['dtail', '꼬리']] };
 const REQ = { hair: 1, out: 1, bg: 1 };     // 벗을 수 없는 부위
 const DEF_EQ = { hair: 'h01', out: 'o00', dout: 'dv0', bg: 'bg0' };
-const FUR = [{ f: '#ffffff', g: '#e4e2f0' }, { f: '#ffe7bf', g: '#efc98f' }, { f: '#d5d8e6', g: '#aab0c6' }];
+const FUR = [{ f: '#ffffff', g: '#e4e2f0' }, { f: '#ffe7bf', g: '#efc98f' }, { f: '#d5d8e6', g: '#aab0c6' },   // 0 하양, 1 크림, 2 회색
+  { f: '#c99a6b', g: '#a87648' }, { f: '#f0c27a', g: '#d39a4e' }, { f: '#ffffff', g: '#b98058' }, { f: '#ffe7bf', g: '#b98058' }];   // 3 갈색, 4 누렁, 5 하양에 갈색 귀, 6 크림에 갈색 귀
 const SETPIECE = new Set(SETS.flatMap(x => x.items)), setOnly = it => SETPIECE.has(it.id) || !!SETOF[it.id];   // 세트상자로만 모으는 것
 const pieceSet = id => SETS.find(x => x.items.includes(id));
 const priceOf = it => it.rar < 0 ? 0 : (it.price != null ? it.price : CONFIG.price[it.rar]);
@@ -796,7 +803,7 @@ const DOG_TOP = ["....ooooooo..........", "..oogfffffgoo....oo..", ".oggfffffffg
 const DOG_LEGS = { stand: ["....offoffooffoffo...", "....oSSoSSo.oSSoSSo..", "....ooooooo.ooooooo.."], A: ["...offoooffoffoooffo.", "...oSSo.oSSoSSo.oSSo.", "...oooo.ooooooo.oooo."], B: [".....offoffooffoffo..", ".....oSSoSSooSSoSSo..", ".....oooooooooooooo.."] };
 function rows(c, list, x, y, pal) { list.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const col = pal[r[i]]; if (col) { c.fillStyle = col; c.fillRect(x + i, y + j, 1, 1); } } }); }
 const DOG_TOP_ST = DOG_TOP.map((r, j) => j === 7 ? r.replace(/V/g, 'U') : r);
-function dogPal(dl) { const fur = FUR[dl.fur] || FUR[0], v = dl.out ? dl.out.c : fur.f; return { o: '#3d3550', f: fur.f, g: fur.g, e: '#3d3550', n: '#3d3550', w: '#ff8fa0', b: '#ffc4ca', V: v, U: dl.out && dl.out.a ? dl.out.a : v, S: dl.sock ? dl.sock.c : fur.f }; }
+function dogPal(dl) { const dd = typeof DOGS !== 'undefined' && DOGS[dl.fur], fur = FUR[dd ? dd.fur : dl.fur] || FUR[0], v = dl.out ? dl.out.c : fur.f; return { o: '#3d3550', f: fur.f, g: fur.g, e: '#3d3550', n: '#3d3550', w: '#ff8fa0', b: '#ffc4ca', V: v, U: dl.out && dl.out.a ? dl.out.a : v, S: dl.sock ? dl.sock.c : fur.f }; }
 function drawDog(c, x, y, dl, pose) {
   const bob = pose === 'stand' ? 0 : -1, pal = dogPal(dl); let legs = DOG_LEGS[pose]; if (bob) legs = [legs[0], legs[1], legs[1], legs[2]];
   rows(c, DOG_TOP_ST, x, y + bob, pal); rows(c, legs, x, y + 10 + bob, pal);
@@ -884,18 +891,42 @@ const STORY = [
   ['{n}는 시장에서 나물 파는 할머니와 살았어요.', '할머니는 {n}에게 꼭 생선 한 토막을 남겨 줬어요. {n}는 좌판 밑에서 하루 종일 기다렸어요.', '어느 겨울 아침, 할머니는 구급차를 타고 갔어요. {n}는 타지 못했어요.', '{n}는 지금도 가끔 그 시장에 가요. 좌판 자리에는 다른 사람이 앉아 있어요.', '{n}는 이제 시장 대신 당신과 걷는 길로 와요. 그래도 나물 냄새가 나면 잠깐 멈춰요.'],
   ['{n}는 공사장 옆 풀숲에서 태어났어요. 다섯 형제 중 막내였어요.', '비가 많이 온 밤, 어미는 새끼를 한 마리씩 물어서 옮겼어요. {n} 차례에 어미는 돌아오지 않았어요.', '{n}는 혼자 크는 법을 배웠어요. 사람이 손을 들면 먼저 피하는 것도요.', '그래서 당신이 처음 손을 내밀었을 때 {n}는 한참 망설였어요.', '{n}는 아직도 비 오는 밤이 무서워요. 하지만 이제는 기다릴 사람이 있다는 걸 알아요.']
 ];
-const storyLine = (di, i) => STORY[di % STORY.length][i].replace(/\{n\}/g, CONFIG.dogNames[di]);
-const storyOpen = di => { const d = S.dogs[di]; return d.known ? STORY_AT.filter(t => d.love >= t).length : 0; };
+/* 개 목록: 만나는 순서대로. pack = 무리(같은 무리끼리 사연이 이어진다), fur = 털 색 번호, fav = 좋아하는 간식.
+   이름은 받침에 따라 조사가 달라지므로 사연 문장에 직접 적는다. 새 개는 맨 뒤에 붙인다(저장된 순서가 밀리지 않게). */
+const PACKS = { gate: '파란 대문 집', market: '시장 좌판', litter: '공사장 다섯 형제' };
+const DOGS = [
+  { name: '해피', pack: 'gate', fur: 0, fav: 'yam', story: STORY[0].map(s => s.replace(/\{n\}/g, '해피')) },
+  { name: '메리', pack: 'market', fur: 1, fav: 'fish', story: STORY[1].map(s => s.replace(/\{n\}/g, '메리')) },
+  { name: '뽀삐', pack: 'litter', fur: 2, fav: 'jerky', story: STORY[2].map(s => s.replace(/\{n\}/g, '뽀삐')) },
+  { name: '대장', pack: 'litter', fur: 3, fav: 'jerky', story: ['대장은 다섯 형제 중 첫째였어요. 젖을 먹을 때도 동생들이 다 물 때까지 기다렸어요.', '비가 쏟아진 밤, 어미는 대장을 제일 먼저 물어 옮겼어요. 대장은 새 자리에서 동생들이 올 곳을 몸으로 데워 놨어요.', '넷째가 왔을 때 어미는 숨을 몰아쉬고 있었어요. 그래도 막내를 데리러 다시 빗속으로 나갔어요.', '큰길 쪽에서 끼익 하는 소리가 났어요. 대장은 아침까지 입구에 서 있었어요. 어미도 막내도 오지 않았어요.', '대장은 지금도 길을 건너면 꼭 뒤를 돌아봐요. 다 건넜는지 하나씩 세는 버릇이에요.'] },
+  { name: '누렁이', pack: 'litter', fur: 4, fav: 'yam', story: ['누렁이는 형제 중에 제일 많이 먹고 제일 먼저 잠들었어요.', '그 밤에도 누렁이는 자고 있었어요. 눈을 떴을 때는 벌써 새 자리였고, 옆에 대장만 있었어요.', '아침에 누렁이는 배가 고파서 울었어요. 젖을 줄 어미가 없다는 걸 그때는 몰랐어요.', '누렁이는 식당 뒷문에서 먹을 것을 얻는 법을 제일 먼저 배웠어요. 형제들을 거기로 데려간 것도 누렁이였어요.', '누렁이는 지금도 밥을 조금 남겨요. 늦게 오는 누가 있을까 봐서요.'] },
+  { name: '점박이', pack: 'litter', fur: 5, fav: 'fish', story: ['점박이는 귀만 갈색이에요. 어미랑 똑같은 귀였어요.', '그 밤 어미 입에 물려 가면서 점박이는 뒤를 봤어요. 풀숲에 막내 혼자 남아 있었어요.', '점박이는 막내가 울던 소리를 기억해요. 빗소리보다 작았어요.', '날이 개고 점박이는 혼자 풀숲으로 돌아갔어요. 물이 다 쓸고 가서 아무도 없었어요.', '점박이는 작은 개를 보면 지금도 한참 따라가요. 냄새를 맡아 보고는 돌아와요.'] },
+  { name: '꼬맹이', pack: 'litter', fur: 6, fav: 'gum', story: ['꼬맹이는 넷째였어요. 막내가 태어나기 전까지는 꼬맹이가 제일 작았어요.', '그 밤 꼬맹이는 막내 옆에 붙어 있었어요. 어미가 왔을 때 더 가까이 있던 건 꼬맹이였어요.', '어미는 꼬맹이를 물었어요. 꼬맹이는 그게 자기 차례가 아니었던 것 같다고 오래 생각했어요.', '꼬맹이는 한동안 형제들 맨 끝에서 걸었어요. 누가 자리를 바꿔 달라고 하면 바로 비켜 줬어요.', '어느 날 꼬맹이는 당신과 걷는 뽀삐를 봤어요. 그날 처음으로 꼬리를 끝까지 들었어요.'] }
+];
+CONFIG.dogNames = DOGS.map(d => d.name); CONFIG.maxDogs = DOGS.length;
+const STORY_BUY = [0, 20, 40, 70, 0], STORY_WAIT = 7 * 86400000;   // 다음 줄 미리 열기 값(나뭇잎). 앞줄이 열린 지 7일이 지나도 못 열었을 때만 살 수 있다. 마지막 줄은 못 산다
+const storyLine = (di, i) => DOGS[di].story[i];
+const storyOpen = di => { const d = S.dogs[di]; return d.known ? Math.max(STORY_AT.filter(t => d.love >= t).length, d.sb || 0) : 0; };
 function checkStory() {   // 새로 열린 줄이 있으면 팝업으로 보여 준다
-  const di = S.dog, d = S.dogs[di], n = storyOpen(di), seen = d.story || 0; if (n <= seen) return; d.story = n; save();
+  const di = S.dog, d = S.dogs[di], n = storyOpen(di), seen = d.story || 0; if (d.known && !d.storyT) { d.storyT = Date.now(); save(); } if (n <= seen) return; d.story = n; d.storyT = Date.now(); save();
   let h = ''; for (let i = seen; i < n; i++) h += '<p class="stline">' + storyLine(di, i) + '</p>';
   modal('<h2>' + CONFIG.dogNames[di] + '의 이야기</h2><canvas width="24" height="24"></canvas><p class="muted">' + n + ' / ' + STORY_AT.length + '</p>' + h, [['확인', null]], m => dogThumb(m.querySelector('canvas'), dogLook({}, di)));
 }
 function storyBook() {
-  const di = S.dog, d = S.dogs[di], n = storyOpen(di); let h = '';
+  const di = S.dog, d = S.dogs[di], n = storyOpen(di), L = STORY_AT.length; let h = '';
+  const can = d.known && n < L && STORY_BUY[n] > 0 && Date.now() - (d.storyT || Date.now()) >= STORY_WAIT;   // 일주일째 다음 줄을 못 열었으면 나뭇잎으로 열 수 있다
   if (!d.known) h = '<p class="muted">이름을 알게 되면 이야기가 열려요.</p>';
-  else for (let i = 0; i < STORY_AT.length; i++) h += i < n ? '<p class="stline">' + storyLine(di, i) + '</p>' : '<p class="stline lock">친밀도 ' + fmt(STORY_AT[i]) + '에 열려요</p>';
-  modal('<h2>' + (d.known ? CONFIG.dogNames[di] + '의 이야기' : '이야기') + '</h2><canvas width="24" height="24"></canvas>' + h, [['닫기', null, 'white']], m => dogThumb(m.querySelector('canvas'), dogLook({}, di)));
+  else for (let i = 0; i < L; i++) h += i < n ? '<p class="stline">' + storyLine(di, i) + '</p>' : '<p class="stline lock">친밀도 ' + fmt(STORY_AT[i]) + '에 열려요' + (i === n && can ? '<br><button class="btn sm" id="stBuy">' + LEAF + STORY_BUY[n] + ' 미리 열기</button>' : '') + '</p>';
+  modal('<h2>' + (d.known ? CONFIG.dogNames[di] + '의 이야기' : '이야기') + '</h2><canvas width="24" height="24"></canvas><p class="muted">' + PACKS[DOGS[di].pack] + '</p>' + h, [['닫기', null, 'white'], ['만난 개들', dogBook]], m => { dogThumb(m.querySelector('canvas'), dogLook({}, di));
+    const b = m.querySelector('#stBuy'); if (b) b.onclick = () => { const cost = STORY_BUY[n]; if (S.leaves < cost) { toast('나뭇잎이 ' + (cost - S.leaves) + '장 모자라요'); return; } S.leaves -= cost; d.sb = n + 1; save(); $('overlay').classList.remove('on'); refresh(); }; });
+}
+function dogBook() {   // 만난 개들: 무리별로. 아직 못 만난 자리는 ???
+  let h = ''; Object.keys(PACKS).forEach(pk => { const ids = DOGS.map((x, i) => i).filter(i => DOGS[i].pack === pk); if (!ids.some(i => S.dogs[i])) return;
+    h += '<h3 class="pkh">' + PACKS[pk] + '<small>' + ids.filter(i => S.dogs[i] && S.dogs[i].known).length + ' / ' + ids.length + '</small></h3><div class="dgrid">' + ids.map(i => { const d = S.dogs[i];
+      return '<button class="dgc' + (S.dog === i ? ' eq' : '') + (d ? '' : ' no') + '"' + (d ? ' data-di="' + i + '"' : ' disabled') + '><canvas width="24" height="24"' + (d ? ' data-fur="' + i + '"' : '') + '></canvas><b>' + (d && d.known ? DOGS[i].name : '???') + '</b>' + (d && d.known ? '<small>' + storyOpen(i) + ' / ' + STORY_AT.length + '</small>' : '') + '</button>'; }).join('') + '</div>'; });
+  const met = S.dogs.length, known = S.dogs.filter(x => x.known).length;
+  modal('<h2>만난 개들</h2><p class="muted">만난 개 ' + met + ' · 이름을 아는 개 ' + known + '</p>' + h + '<p class="muted">개를 누르면 그 개와 같이 걸어요.</p>', [['닫기', null, 'white']], m => { m.querySelectorAll('canvas[data-fur]').forEach(cv => dogThumb(cv, dogLook({}, +cv.dataset.fur)));
+    m.querySelectorAll('[data-di]').forEach(b => b.onclick = () => { S.dog = +b.dataset.di; save(); $('overlay').classList.remove('on'); refresh(); storyBook(); }); });
 }
 
 /* ===== 간식: 나뭇잎으로 사서 준다. 친밀도가 오르고, 그 개가 좋아하는 간식이면 두 배. 하루 세 번까지 ===== */
@@ -905,7 +936,7 @@ const SNACKS = [
   { id: 'fish', name: '생선 간식', cost: 6, love: 12, art: ['.........', '..bbbb..b', '.bbwbbbbb', 'bbbbbbbb.', '.bbbbbbbb', '..bbbb..b', '.........'], pal: { b: '#6fb7f0', w: '#ffffff' } },
   { id: 'jerky', name: '소고기 육포', cost: 12, love: 30, art: ['.rrrrrrr.', 'rrdrrrdrr', 'rrrrdrrrr', 'rdrrrrrdr', 'rrrdrrrrr', 'rrrrrdrrr', '.rrrrrrr.'], pal: { r: '#b5533c', d: '#7e3526' } }
 ];
-const SNACK_FAV = ['yam', 'fish', 'jerky'], SNACK_MAX = 3;
+const SNACK_MAX = 3;
 function snackIcon(cv, sn) { cv.width = 11; cv.height = 9; const c = cv.getContext('2d'); rows(c, sn.art.map(r => r.replace(/[^.]/g, 'o')), 0, 1, { o: '#3d3550' }); rows(c, sn.art.map(r => r.replace(/[^.]/g, 'o')), 2, 1, { o: '#3d3550' }); rows(c, sn.art.map(r => r.replace(/[^.]/g, 'o')), 1, 0, { o: '#3d3550' }); rows(c, sn.art.map(r => r.replace(/[^.]/g, 'o')), 1, 2, { o: '#3d3550' }); rows(c, sn.art, 1, 1, sn.pal); }
 function snackMenu() {
   const d = day(), left = SNACK_MAX - (d.sn || 0), dog = S.dogs[S.dog], known = (dog.fav || []);
@@ -915,7 +946,7 @@ function snackMenu() {
 function giveSnack(sn) {
   const d = day(), dog = S.dogs[S.dog]; if ((d.sn || 0) >= SNACK_MAX) return;
   if (S.leaves < sn.cost) { toast('나뭇잎이 ' + (sn.cost - S.leaves) + '장 모자라요'); return; }
-  const fav = SNACK_FAV[S.dog % SNACK_FAV.length] === sn.id, gain = sn.love * (fav ? 2 : 1);
+  const fav = DOGS[S.dog].fav === sn.id, gain = sn.love * (fav ? 2 : 1);
   S.leaves -= sn.cost; d.sn = (d.sn || 0) + 1; dog.love += gain; S.snacks = (S.snacks || 0) + 1; if (fav) { dog.fav = dog.fav || []; if (!dog.fav.includes(sn.id)) dog.fav.push(sn.id); }
   save(); $('overlay').classList.remove('on'); buzz('medium'); hearts(); if (fav) setTimeout(hearts, 250);
   const t = fav ? pick(['이거 제일 좋아!', '또 줘!', '꼬리가 멈추질 않아']) : pick(['냠냠', '맛있다', '고마워']); think(t);
@@ -935,7 +966,7 @@ function renderHome() {
   else { const n = attStreak(); $('loveBar').style.width = ((n % 10 || (n ? 10 : 0)) * 10) + '%'; $('loveText').textContent = '연속 출석 ' + n + '일'; }
   $('petTag').hidden = !(petReady() || surNeedsPet());
   const qn = qAvail(); document.querySelectorAll('.qb').forEach((b, i) => b.classList.toggle('on', i < qn));
-  { const show = S.dogs.length < CONFIG.maxDogs && S.dogs.every(x => x.known); $('qprog').hidden = !show; if (show) { $('qprogBar').style.width = Math.min(100, S.qTaps / CONFIG.qGoal * 100) + '%'; $('qprogText').textContent = '새 모르는개까지 ' + S.qTaps + ' / ' + CONFIG.qGoal; } }
+  { const show = S.dogs.length < CONFIG.maxDogs; $('qprog').hidden = !show; if (show) { $('qprogBar').style.width = Math.min(100, S.qTaps / CONFIG.qGoal * 100) + '%'; $('qprogText').textContent = '새 모르는개까지 ' + S.qTaps + ' / ' + CONFIG.qGoal; } }
   const act = surActive(), ok = surWon().length;
   $('surChip').classList.toggle('on', !!act || ok > 0); $('surChip').textContent = ok ? '깜짝 미션 성공! 받기' : act ? '깜짝 미션 ' + left(act.e) : '';
   const fc = $('face').getContext('2d'); fc.clearRect(0, 0, 11, 11); rows(fc, DOG_TOP, -1, 1, dogPal(dogLook()));
@@ -1031,10 +1062,10 @@ function buyDeal(id) {
     S.leaves -= cost; S.owned.push(id); S.bought++; S.eq[it.slot] = id; if (it.who === 'p') day().ch++; save(); toast('구매했어요. 바로 입혔어요!'); burst(innerWidth / 2, innerHeight / 2, RAINBOW, 14, 60); refresh(); }]], m => thumb(m.querySelector('canvas'), it));
 }
 /* 물음표 말풍선: 개 이름을 다 알아낸 뒤, 3,000보마다 1번(하루 3번). 100번째에 새 모르는개 */
-function qAvail() { if (S.dogs.length >= CONFIG.maxDogs || !S.dogs.every(x => x.known)) return 0; return Math.max(0, Math.min(CONFIG.qPerDay, Math.floor(todaySteps() / CONFIG.qEvery)) - day().q); }
+function qAvail() { if (S.dogs.length >= CONFIG.maxDogs) return 0; return Math.max(0, Math.min(CONFIG.qPerDay, Math.floor(todaySteps() / CONFIG.qEvery)) - day().q); }
 function qTap() { buzz('light');
   if (qAvail() <= 0) return; day().q++; S.qTaps++; burst(tapX, tapY, ['#ffd24d', '#fff3b0', '#ffffff'], 10, 40);
-  if (S.qTaps >= CONFIG.qGoal) { S.qTaps = 0; const i = S.dogs.length; S.dogs.push({ love: 0, rem: 0, known: false, met: dkey() }); save();
+  if (S.qTaps >= CONFIG.qGoal && S.dogs.length < CONFIG.maxDogs) { S.qTaps = 0; const i = S.dogs.length; S.dogs.push({ love: 0, rem: 0, known: false, met: dkey() }); save();
     modal('<h2>모르는개가 나타났어요</h2><canvas width="24" height="24"></canvas><p>풀숲에서 처음 보는 개가 나왔어요.<br>같이 걸으면 이름을 알 수 있을지도 몰라요.</p>',
       [['나중에', null, 'white'], ['같이 걷기', () => { S.dog = i; save(); refresh(); }]], m => dogThumb(m.querySelector('canvas'), dogLook({}, i)));
   } else if (Math.random() < CONFIG.qLeafChance) { giveLeaves(1); say('어? 나뭇잎이 떨어져 있다. (나뭇잎 +1)'); }
@@ -1257,7 +1288,7 @@ const TUTOR = [
   ['모르는개와 산책해요', '내가 걸은 만큼 아이와 모르는개가 같이 걸어요.<br>걸음 수는 폰이 센 것을 가져와요.', null],
   ['나뭇잎을 모아요', '하루 5,000보와 10,000보에 나뭇잎을 하나씩 받아요.<br>미션과 출석으로도 모을 수 있어요.<br>모은 나뭇잎으로 옷과 배경을 사요.', 'leaf'],
   ['조금씩 친해져요', '걸을수록, 쓰다듬을수록 친해져요.<br>이름을 모를 때는 괄호 속 생각만 보여요.<br>충분히 친해지면 이름을 알려 줘요.', 'heart'],
-  ['물음표 공을 터뜨려요', '이름을 알게 되면 물음표 공이 떠다녀요.<br>3,000보에 하나씩, 하루 세 개까지 나와요.<br>100개를 터뜨리면 새 모르는개가 나타나요.', 'q'],
+  ['물음표 공을 터뜨려요', '걷다 보면 물음표 공이 떠다녀요.<br>3,000보에 하나씩, 하루 세 개까지 나와요.<br>21개를 터뜨리면 새 모르는개가 나타나요.', 'q'],
   ['매일 만나요', '앱을 열면 출석이 돼요.<br>연속 출석을 이어 가면 뱃지를 받아요.<br>홈 화면에 위젯도 올릴 수 있어요.', 'dots']];
 function tutorial(i) {
   i = i || 0; const [t, body, emo] = TUTOR[i], last = i === TUTOR.length - 1, done = () => { S.tut = 1; save(); if (NATIVE && !S.healthLinked) syncHealth(true); };

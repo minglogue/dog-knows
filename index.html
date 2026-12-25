@@ -247,6 +247,10 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .tutdots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.tutdots i{width:8px;height:8px;border-radius:50%;background:#d9d3c4;display:block}.tutdots i.on{background:var(--ink)}
 .rdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
 #modal .bdwin canvas{width:44px;height:44px;margin:0;border:0;border-radius:0;background:none;animation:none;image-rendering:pixelated}
+.menub{position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:var(--card);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;z-index:3}.menub i{display:block;width:4px;height:4px;background:var(--ink)}
+.mver{color:var(--mute);font-size:12px;margin-top:-4px}.mlist{display:flex;flex-direction:column;margin:8px 0 6px;border:2px solid var(--ink);border-radius:14px;overflow:hidden;text-align:left}
+.mrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:10px 12px;background:var(--card);border:0;border-top:2px dashed var(--line);text-align:left;width:100%;font:inherit}.mrow:first-child{border-top:0}
+.mrow b{font-size:13px}.mrow small{grid-column:1;color:var(--mute);font-size:11px}.mrow span{grid-row:1/3;grid-column:2;font-weight:700}.mrow.off{opacity:.55}.mnote{color:var(--mute);font-size:11px}
 </style>
 </head>
 <body>
@@ -258,6 +262,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
       <div class="homeL">
         <div class="scene">
           <canvas id="scene" width="120" height="104" aria-label="아이와 모르는개가 걷는 장면"></canvas>
+          <button class="menub" id="menuBtn" aria-label="메뉴"><i></i><i></i><i></i></button>
           <button class="surchip" id="surChip"></button>
           <button class="pill" id="leafPill" aria-label="나뭇잎, 상점으로"><svg class="leaf"><use href="#leaf"/></svg><span id="leafCount">0</span><span class="plus">+</span></button>
           <div class="think" id="think" aria-hidden="true"></div>
@@ -318,7 +323,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 30;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 31;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -816,7 +821,7 @@ function surPlan(k) {   // 그날의 깜짝 미션 예정 시각(분). 오전 9�
   const old = dkey(addDays(new Date(), -2)); Object.keys(S.surPlan).forEach(x => { if (x < old) delete S.surPlan[x]; }); return S.surPlan[k]; }
 function surDay() { const d = day(); if (!d.sur) d.sur = { t: surPlan(dkey()).slice(), l: [] }; return d.sur; }
 /* 예약 알림: 깜짝 미션 시각과, 저녁 8시까지 안 들어왔을 때의 출석 알림. 오늘과 앞으로 이틀 치를 통째로 다시 건다 */
-function notifItems() {
+function notifItems() { if (S.notifOff) return [];
   const out = [], now = new Date(), at = (dayOff, min) => { const d = addDays(now, dayOff); d.setHours(Math.floor(min / 60), min % 60, 0, 0); return d.getTime(); };
   const s = surDay(), streak = attStreak();
   for (let off = 0; off <= 2; off++) { const k = dkey(addDays(now, off)), t = off === 0 ? s.t : surPlan(k);
@@ -1119,6 +1124,27 @@ async function syncHealth(ask) {
   finally { syncing = false; healthUI(); renderHome(); }
 }
 
+/* ===== 메뉴 (홈 왼쪽 위 점 세 개) ===== */
+function menu() {
+  const row = (k, t, s) => '<button class="mrow" data-m="' + k + '"><b>' + t + '</b><small>' + (s || '') + '</small><span>›</span></button>';
+  const hs = !NATIVE ? '웹 미리보기' : S.healthLinked ? srcName() + ' 연결됨' : '연결 안 됨';
+  modal('<h2>Dog Knows</h2><p class="mver" id="mver">모르는개 산책 · 화면 ' + WEB_V + '</p><div class="mlist">' +
+      row('upd', '업데이트 확인', '새 화면이 있으면 받아 와요') +
+      row('health', '걸음 연동', hs) +
+      row('noti', '알림', S.notifOff ? '꺼짐' : '켜짐 · 저녁 출석, 깜짝 미션') +
+      row('pass', '자유이용권', passOn() ? '이용중' : '모든 아이템 입어 보기') +
+      row('tut', '튜토리얼 다시 보기', '') +
+      '<div class="mrow off"><b>Google 계정 연결</b><small>준비 중 · 지금은 이 폰에만 저장돼요</small></div></div>' +
+      '<p class="mnote">걸음 수는 폰의 헬스 앱에서 읽어 와요.<br>앱을 지우면 저장한 내용도 지워져요.</p>', [['닫기', null, 'white']],
+    m => { if (Update) Update.status().then(r => { const e = document.getElementById('mver'); if (e) e.textContent = '모르는개 산책 · 앱 ' + r.app + ' · 화면 ' + WEB_V; }).catch(() => {});
+      m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const k = b.dataset.m, sm = b.querySelector('small'), close = () => $('overlay').classList.remove('on');
+        if (k === 'upd') { if (!Update) { sm.textContent = '앱에서만 확인할 수 있어요'; return; } sm.textContent = '확인하는 중…'; Update.check().then(r => { sm.textContent = r.last + (r.pending ? ' · 앱을 나갔다 오면 바뀌어요' : ''); }).catch(() => { sm.textContent = '확인하지 못했어요'; }); }
+        else if (k === 'health') { close(); if (NATIVE) syncHealth(true); else toast('앱에서만 연결할 수 있어요'); }
+        else if (k === 'noti') { S.notifOff = S.notifOff ? 0 : 1; save(); if (!S.notifOff && Notify) { S.notifAsked = 1; try { Notify.permission({ ask: true }).then(scheduleNotifs).catch(() => {}); } catch (e) {} } else scheduleNotifs(); sm.textContent = S.notifOff ? '꺼짐' : '켜짐 · 저녁 출석, 깜짝 미션'; }
+        else if (k === 'pass') { close(); passInfo(); }
+        else if (k === 'tut') { close(); tutorial(0); } }); });
+}
+
 /* ===== 개발자 전용 (출시 때 이 묶음과 devTap을 지운다) ===== */
 let sensorOn = false, grav = 9.8, sm = 0, armed = true, lastPeak = 0;
 function onMotion(e) { const a = e.accelerationIncludingGravity; if (!a || a.x == null) return; const mag = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z); grav = grav * 0.92 + mag * 0.08; sm = sm * 0.6 + (mag - grav) * 0.4;
@@ -1179,7 +1205,7 @@ function refresh() { passTick(); checkBadges(); renderTop(); renderAlert(); if (
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.go));
 $('leafPill').onclick = () => go('shop'); $('petTag').onclick = petDog; document.querySelectorAll('.qb').forEach(b => b.onclick = qTap); $('surChip').onclick = () => go('mission');
 $('scene').onclick = e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 120, y = (e.clientY - r.top) / r.height * 104; if (x > 24 && x < 58 && y > 70 && y < 100) tapDog(e.clientX, e.clientY); else if (x > 62 && x < 88 && y > 62 && y < 100) tapKid(e.clientX, e.clientY); };
-$('todayLabel').onclick = devTap; $('healthBtn').onclick = () => syncHealth(true);
+$('menuBtn').onclick = menu; $('todayLabel').onclick = devTap; $('healthBtn').onclick = () => syncHealth(true);
 $('main').addEventListener('click', e => {
   const t = e.target.closest('[data-item],[data-deal],[data-tab],[data-filt],[data-grp],[data-own],[data-dog],[data-act],[data-set],[data-box],[data-bundle],[data-claim],[data-mtab],[data-dev]'); if (!t || t.disabled) return; const d = t.dataset;
   if (d.set) trySet(d.set); else if (d.item) tapItem(d.item);

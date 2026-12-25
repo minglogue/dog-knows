@@ -517,7 +517,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 46;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 47;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -587,7 +587,7 @@ const DEF_EQ = { hair: 'h01', out: 'o00', dout: 'dv0', bg: 'bg0' };
 const FUR = [{ f: '#ffffff', g: '#e4e2f0' }, { f: '#ffe7bf', g: '#efc98f' }, { f: '#d5d8e6', g: '#aab0c6' },   // 0 하양, 1 크림, 2 회색
   { f: '#c99a6b', g: '#a87648' }, { f: '#f0c27a', g: '#d39a4e' }, { f: '#ffffff', g: '#b98058' }, { f: '#ffe7bf', g: '#b98058' },
   { f: '#f3b98a', g: '#d98f5c' }, { f: '#b9bccb', g: '#8d91a6' }, { f: '#ffffff', g: '#ffe7bf' }, { f: '#a8795a', g: '#7d5540' },
-  { f: '#fff2d9', g: '#f3b98a' }, { f: '#fff0f0', g: '#f2c4c4' }, { f: '#9a9db0', g: '#6f7288' }];   // 11 크림에 살구 귀, 12 연분홍, 13 진회색   // 7 살구, 8 은회색, 9 하양에 크림 귀, 10 초콜릿   // 3 갈색, 4 누렁, 5 하양에 갈색 귀, 6 크림에 갈색 귀
+  { f: '#fff2d9', g: '#f3b98a' }, { f: '#fff0f0', g: '#f2c4c4' }, { f: '#9a9db0', g: '#6f7288' }, { f: '#5b5468', g: '#453f52' }];   // 14 까망   // 11 크림에 살구 귀, 12 연분홍, 13 진회색   // 7 살구, 8 은회색, 9 하양에 크림 귀, 10 초콜릿   // 3 갈색, 4 누렁, 5 하양에 갈색 귀, 6 크림에 갈색 귀
 const SETPIECE = new Set(SETS.flatMap(x => x.items)), setOnly = it => SETPIECE.has(it.id) || !!SETOF[it.id];   // 세트상자로만 모으는 것
 const pieceSet = id => SETS.find(x => x.items.includes(id));
 const priceOf = it => it.rar < 0 ? 0 : (it.price != null ? it.price : CONFIG.price[it.rar]);
@@ -812,10 +812,29 @@ const DOG_TOP = ["....ooooooo..........", "..oogfffffgoo....oo..", ".oggfffffffg
 const DOG_LEGS = { stand: ["....offoffooffoffo...", "....oSSoSSo.oSSoSSo..", "....ooooooo.ooooooo.."], A: ["...offoooffoffoooffo.", "...oSSo.oSSoSSo.oSSo.", "...oooo.ooooooo.oooo."], B: [".....offoffooffoffo..", ".....oSSoSSooSSoSSo..", ".....oooooooooooooo.."] };
 function rows(c, list, x, y, pal) { list.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const col = pal[r[i]]; if (col) { c.fillStyle = col; c.fillRect(x + i, y + j, 1, 1); } } }); }
 const DOG_TOP_ST = DOG_TOP.map((r, j) => j === 7 ? r.replace(/V/g, 'U') : r);
-function dogPal(dl) { const dd = typeof DOGS !== 'undefined' && DOGS[dl.fur], fur = FUR[dd ? dd.fur : dl.fur] || FUR[0], v = dl.out ? dl.out.c : fur.f; return { o: '#3d3550', f: fur.f, g: fur.g, e: '#3d3550', n: '#3d3550', w: '#ff8fa0', b: '#ffc4ca', V: v, U: dl.out && dl.out.a ? dl.out.a : v, S: dl.sock ? dl.sock.c : fur.f }; }
+// 개 무늬. 털 위에 덧칠하는 칸들([글자, 칸 목록])이고 글자 1, 2는 개마다 정한 색, sock은 발끝까지 그 색
+const bx = (x0, x1, y0, y1) => { const o = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) o.push([x, y]); return o; };
+const MARKS = {
+  eye: { p: [['1', bx(7, 9, 2, 4).concat([[10, 3]])]] },
+  tan: { p: [['1', [[5, 2], [8, 2], [5, 5], [8, 5], [9, 5], [3, 6], [4, 6], [5, 6], [8, 6]]]] },
+  blaze: { p: [['1', bx(6, 7, 1, 4).concat([[5, 5], [8, 5], [4, 6], [5, 6], [8, 6], [9, 6], [5, 7], [6, 7], [7, 7], [8, 7]])]] },
+  half: { p: [['1', bx(7, 10, 1, 4).concat([[8, 5], [9, 5]])], ['2', [[10, 1], [11, 2], [12, 2], [11, 3], [12, 3], [11, 4], [12, 4]]]] },
+  spots: { p: [['1', [[5, 1], [9, 2], [10, 4], [4, 3], [14, 5], [17, 6], [9, 7], [6, 8], [11, 9], [17, 3]]]] },
+  socks: { p: [['1', [[17, 2], [18, 2]]]], sock: 1 },
+  ear: { p: [['1', [[10, 1], [11, 2], [12, 2], [11, 3], [12, 3], [11, 4], [12, 4]]], ['f', [[4, 1], [2, 2], [3, 2], [2, 3], [3, 3], [2, 4], [3, 4]]]] },
+  muzzle: { p: [['1', [[5, 5], [8, 5], [9, 5], [4, 6], [5, 6], [8, 6], [9, 6], [5, 7], [6, 7], [7, 7], [8, 7]]]] },
+  tux: { p: [['1', bx(6, 7, 2, 4).concat([[5, 6], [8, 6], [4, 7], [5, 7], [6, 7], [7, 7], [8, 7], [5, 8], [6, 8], [7, 8], [8, 8], [9, 8], [9, 9], [10, 9]])]], sock: 1 },
+  stripes: { p: [['1', [[6, 1], [8, 1], [5, 2], [9, 2], [13, 5], [15, 5], [17, 5], [17, 7], [4, 7], [10, 7], [17, 3]]]] },
+  saddle: { p: [['1', bx(13, 17, 5, 5).concat([[17, 6], [18, 6], [17, 7], [18, 7], [17, 8], [17, 2], [18, 2], [17, 3], [18, 3], [17, 4], [15, 9], [16, 9], [17, 9]])]] },
+  star: { p: [['1', [[6, 2], [7, 2], [6, 3], [7, 3]]]] },
+};
+const dogMark = dl => { const dd = typeof DOGS !== 'undefined' && DOGS[dl.fur]; return dd && dd.mk ? { m: MARKS[dd.mk[0]], c: dd.mk.slice(1) } : null; };
+function markTop(list, dl) { const k = dogMark(dl); if (!k) return list; const g = list.map(r => r.split(''));
+  k.m.p.forEach(([ch, pts]) => pts.forEach(([x, y]) => { if (g[y] && 'fg12'.includes(g[y][x])) g[y][x] = ch; })); return g.map(r => r.join('')); }
+function dogPal(dl) { const dd = typeof DOGS !== 'undefined' && DOGS[dl.fur], fur = FUR[dd ? dd.fur : dl.fur] || FUR[0], mk = dogMark(dl), v = dl.out ? dl.out.c : fur.f; return { o: '#3d3550', f: fur.f, g: fur.g, e: dd && dd.ey || '#3d3550', n: '#3d3550', w: '#ff8fa0', b: '#ffc4ca', V: v, U: dl.out && dl.out.a ? dl.out.a : v, S: dl.sock ? dl.sock.c : mk && mk.m.sock ? mk.c[0] : fur.f, 1: mk ? mk.c[0] : fur.f, 2: mk && mk.c[1] || fur.g }; }
 function drawDog(c, x, y, dl, pose) {
   const bob = pose === 'stand' ? 0 : -1, pal = dogPal(dl); let legs = DOG_LEGS[pose]; if (bob) legs = [legs[0], legs[1], legs[1], legs[2]];
-  rows(c, DOG_TOP_ST, x, y + bob, pal); rows(c, legs, x, y + 10 + bob, pal);
+  rows(c, markTop(DOG_TOP_ST, dl), x, y + bob, pal); rows(c, legs, x, y + 10 + bob, pal);
   if (dl.tail) rows(c, ['HH.HH', 'HHAHH'], x + 16, y - 1 + bob, { H: dl.tail.c, A: dl.tail.a || '#ffffff' });
   if (dl.hat) { const hp = { o: '#3d3550', H: dl.hat.c, A: dl.hat.a }; DHAT[dl.hat.shape].rows.forEach(([hx, hy, r]) => rows(c, [r], x + hx, y + hy + bob, hp)); }
 }
@@ -945,6 +964,14 @@ const DOGS = [
   { name: "초코", pack: 'army', fur: 10, fav: 'yam', story: ["초코는 면회 온 가족이 데려온 강아지예요. 아들이 외롭지 말라고 데려왔는데, 부대에서는 키울 수 없었어요.", "그 아들은 초코를 정문 앞 식당에 맡겼어요. 외출 나올 때마다 과자를 반으로 나눠 줬어요.", "제대하는 날 그 군인은 초코를 안고 버스 정류장까지 갔어요. 고속버스에는 개를 태울 수 없었어요.", "꼭 데리러 온다고 했어요. 식당 아주머니한테 전화번호도 적어 줬어요. 식당은 그해 겨울 문을 닫았어요.", "초코는 버스 정류장을 지날 때 지금도 걸음이 느려져요. 당신이 이름을 부르면 그제야 따라와요."] },
   { name: "나팔이", pack: 'army', fur: 2, fav: 'fish', story: ["나팔이는 기상나팔이 울리면 같이 울던 개예요. 군인들은 나팔이 덕에 한 번 웃고 일어났어요.", "저녁 점호 때도 나팔이는 정문 밖에서 같이 줄을 섰어요. 번호가 끝나면 한 번 짖었어요.", "부대가 다른 곳으로 옮겨 간다는 말이 돌았어요. 트럭이 며칠 동안 짐을 실어 날랐어요.", "마지막 트럭이 나간 아침에는 나팔이 울리지 않았어요. 나팔이는 혼자 울었어요. 병장이와 건빵이, 초코가 옆에 와서 앉았어요.", "나팔이는 지금도 아침이면 한 번 길게 울어요. 그러면 당신이 일어나니까요."] }
 ];
+// 개마다 무늬: [무늬, 색1, 색2]. 순서는 DOGS와 같고 없으면 민무늬. fur를 바꾸는 개는 DOG_FUR에
+const DOG_MK = { 1: ['ear', '#b98058'], 2: ['blaze', '#ffffff'], 3: ['socks', '#ffffff'], 4: ['muzzle', '#5b5468'], 5: ['spots', '#b98058'], 6: ['eye', '#b98058'],
+  8: ['tux', '#ffffff'], 10: ['socks', '#ffffff'], 11: ['saddle', '#b98058'], 12: ['half', '#5b5468', '#453f52'], 13: ['spots', '#f3b98a'], 14: ['muzzle', '#5b5468'], 16: ['tan', '#f0c27a'],
+  17: ['stripes', '#8d91a6'], 18: ['saddle', '#aab0c6'], 19: ['spots', '#aab0c6'], 20: ['tux', '#ffffff'], 21: ['eye', '#b98058'], 23: ['blaze', '#ffffff'], 24: ['spots', '#a87648'],
+  25: ['half', '#b98058', '#a87648'], 26: ['tan', '#f0c27a'], 27: ['socks', '#f3b98a'], 28: ['stripes', '#b98058'], 30: ['blaze', '#ffffff'], 31: ['eye', '#f3b98a'], 32: ['star', '#ffffff'],
+  33: ['tux', '#ffffff'], 34: ['socks', '#ffffff'], 35: ['tan', '#f0c27a'], 36: ['half', '#8d91a6', '#6f7288'] };
+const DOG_FUR = { 12: 0, 22: 14 };
+DOGS.forEach((d, i) => { if (DOG_MK[i]) d.mk = DOG_MK[i]; if (DOG_FUR[i] != null) d.fur = DOG_FUR[i]; });
 CONFIG.dogNames = DOGS.map(d => d.name); CONFIG.maxDogs = DOGS.length;
 const STORY_BUY = [0, 20, 40, 70, 0], STORY_WAIT = 7 * 86400000;   // 다음 줄 미리 열기 값(나뭇잎). 앞줄이 열린 지 7일이 지나도 못 열었을 때만 살 수 있다. 마지막 줄은 못 산다
 const storyLine = (di, i) => DOGS[di].story[i];
@@ -1011,7 +1038,7 @@ function renderHome() {
   { const show = S.dogs.length < CONFIG.maxDogs; $('qprog').hidden = !show; if (show) { $('qprogBar').style.width = Math.min(100, S.qTaps / CONFIG.qGoal * 100) + '%'; $('qprogText').textContent = '새 모르는개까지 ' + S.qTaps + ' / ' + CONFIG.qGoal; } }
   const act = surActive(), ok = surWon().length;
   $('surChip').classList.toggle('on', !!act || ok > 0); $('surChip').textContent = ok ? '깜짝 미션 성공! 받기' : act ? '깜짝 미션 ' + left(act.e) : '';
-  const fc = $('face').getContext('2d'); fc.clearRect(0, 0, 11, 11); rows(fc, DOG_TOP, -1, 1, dogPal(dogLook()));
+  const fc = $('face').getContext('2d'); fc.clearRect(0, 0, 11, 11); rows(fc, markTop(DOG_TOP, dogLook()), -1, 1, dogPal(dogLook()));
   $('healthCard').hidden = !(NATIVE && !S.healthLinked) && !healthErr;
   renderDev();
 }
@@ -1057,7 +1084,7 @@ function checkForgive() {
 const W_HEART = ['.oo.oo.', 'oHHoHHo', 'oHHHHHo', '.oHHHo.', '..oHo..', '...o...'], W_DOTS = ['.ooooooooo.', 'oWWWWWWWWWo', 'oWDWWDWWDWo', 'oWWWWWWWWWo', '.ooooooooo.', '..oo......'];
 const W_EMO = { o: '#3d3550', H: '#ff7a9a', W: '#ffffff', D: '#9a93ad' };
 function sadDogRows() {   // 눈을 감고 엎드려 우는 모르는개
-  const r = DOG_TOP_ST.map(x => x.split('')), eyes = []; r.forEach((row, j) => row.forEach((ch, i) => { if (ch === 'e') eyes.push([j, i]); }));
+  const r = markTop(DOG_TOP_ST, dogLook()).map(x => x.split('')), eyes = []; r.forEach((row, j) => row.forEach((ch, i) => { if (ch === 'e') eyes.push([j, i]); }));
   const top = Math.min(...eyes.map(e => e[0])), ex = Math.min(...eyes.map(e => e[1]));
   eyes.forEach(([j, i]) => { if (j === top) r[j][i] = 'f'; else r[j][i - 1] = 'e'; });
   r.forEach(row => row.forEach((ch, i) => { if (ch === 'w' || ch === 'b') row[i] = 'f'; }));

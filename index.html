@@ -256,6 +256,10 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .setbx{display:flex;align-items:center;gap:10px;width:100%;background:#e8f4fb;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;box-shadow:0 3px 0 var(--ink);text-align:left;font:inherit;margin-bottom:4px}
 .setbx img,.setimg{filter:hue-rotate(150deg) saturate(1.3)}.setbx img{width:48px;image-rendering:pixelated}.setbx>span:nth-child(2){flex:1;min-width:0}.setbx b{display:block;font-size:13px}.setbx small{color:var(--mute);font-size:11px}.setbx:disabled{opacity:.55}
 .pr.setp{color:#2f7fb0;font-weight:700}
+.love{padding:8px 10px 8px 18px;cursor:pointer}.love #snackBtn{padding:5px 10px;font-size:12px;box-shadow:0 2px 0 var(--ink)}
+.stline{text-align:left;background:var(--cream);border:2px solid var(--line);border-radius:12px;padding:9px 12px;margin:6px 0;font-size:13px;line-height:1.5}.stline.lock{color:var(--mute);text-align:center;border-style:dashed;background:none;font-size:12px}
+.mrow.sn{grid-template-columns:auto 1fr auto;gap:0 10px}.mrow.sn canvas{grid-row:1/3;width:44px;height:36px;image-rendering:pixelated}.mrow.sn b{grid-column:2}.mrow.sn small{grid-column:2}.mrow.sn .price{grid-row:1/3;grid-column:3;font-weight:700}.mrow.sn:disabled{opacity:.5}.favh{color:var(--coral);font-style:normal}
+#modal .mrow.sn canvas{width:44px;height:36px;margin:0;border:0;border-radius:0;background:none}
 </style>
 </head>
 <body>
@@ -277,7 +281,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
       </div>
       <div class="homeR">
         <div class="say"><div class="face"><canvas id="face" width="11" height="11"></canvas></div><div class="bubble" id="bubble">…</div></div>
-        <div class="love"><b id="dogName">???</b><span class="heart">♥</span><div class="mini"><i id="loveBar"></i></div><small id="loveText"></small></div>
+        <div class="love" id="loveRow" role="button" tabindex="0"><b id="dogName">???</b><span class="heart">♥</span><div class="mini"><i id="loveBar"></i></div><small id="loveText"></small><button class="btn sm white" id="snackBtn">간식</button></div>
         <div class="qprog" id="qprog" hidden><div class="mini"><i id="qprogBar"></i></div><small id="qprogText"></small></div>
         <div class="card today">
           <div class="trow"><span id="todayLabel">오늘 걸음</span><b id="stepBig">0</b></div>
@@ -410,6 +414,8 @@ const I18N = (() => {
     '걸음 수는 폰의 헬스 앱에서 읽어 와요.': "Steps are read from your phone's health app.", '앱을 지우면 저장한 내용도 지워져요.': 'Deleting the app deletes your progress.', '언어 · Language': '언어 · Language', 'English → 한국어': 'English → 한국어', '한국어 → English': '한국어 → English',
     '알림이 꺼져 있어요. 폰 설정에서 허용해 주세요': 'Notifications are off. Allow them in phone settings', '모르는개가 기다리고 있어요': 'The dog is waiting', '아직 오늘 산책을 안 했어요. 잠깐 들어와요.': "You haven't walked today. Drop by for a moment.",
     '지금 들어오면 깜짝 미션이 시작돼요.': 'Open now to start a surprise mission.', '같이 산책하러 가요.': "Let's go for a walk.", '연속 출석을 이어가요!': 'Keep your streak going!', '알림 시험': 'Test notification', '이 알림이 보이면 잘 되는 거예요.': 'If you see this, it works.',
+    // 이야기, 간식
+    '해피는 원래 파란 대문 집 마당에 살았어요.': "Buddy used to live in the yard of a house with a blue gate.", '어느 날 이삿짐 트럭이 왔어요. 해피는 같이 타는 줄 알고 꼬리를 흔들었어요.': "One day a moving truck came. Buddy wagged his tail, sure he was going too.", '트럭이 떠난 뒤에도 해피는 대문 앞에서 사흘을 기다렸어요.': "After the truck left, Buddy waited by the gate for three days.", '그 뒤로 해피는 트럭 소리가 나면 끝까지 따라 달렸어요. 한 번도 그 트럭이 아니었어요.': "From then on, Buddy chased every truck he heard, all the way. It was never that truck.", '요즘 해피는 트럭이 지나가도 따라가지 않아요. 대신 당신 발소리가 들리면 일어나요.': "These days Buddy lets the trucks go by. He gets up when he hears your footsteps instead.", '메리는 시장에서 나물 파는 할머니와 살았어요.': "Daisy lived with an old woman who sold greens at the market.", '할머니는 메리에게 꼭 생선 한 토막을 남겨 줬어요. 메리는 좌판 밑에서 하루 종일 기다렸어요.': "Grandma always saved Daisy a piece of fish. Daisy waited under the stall all day long.", '어느 겨울 아침, 할머니는 구급차를 타고 갔어요. 메리는 타지 못했어요.': "One winter morning, Grandma left in an ambulance. Daisy wasn't allowed in.", '메리는 지금도 가끔 그 시장에 가요. 좌판 자리에는 다른 사람이 앉아 있어요.': "Daisy still goes back to that market sometimes. Someone else sits where the stall was.", '메리는 이제 시장 대신 당신과 걷는 길로 와요. 그래도 나물 냄새가 나면 잠깐 멈춰요.': "Now Daisy comes to the road she walks with you, not the market. She still stops for a second when she smells greens.", '뽀삐는 공사장 옆 풀숲에서 태어났어요. 다섯 형제 중 막내였어요.': "Tucker was born in the weeds by a construction site, the smallest of five.", '비가 많이 온 밤, 어미는 새끼를 한 마리씩 물어서 옮겼어요. 뽀삐 차례에 어미는 돌아오지 않았어요.': "One night of heavy rain, his mother carried the pups away one by one. When it was Tucker's turn, she didn't come back.", '뽀삐는 혼자 크는 법을 배웠어요. 사람이 손을 들면 먼저 피하는 것도요.': "Tucker learned to grow up alone. He also learned to duck when a hand went up.", '그래서 당신이 처음 손을 내밀었을 때 뽀삐는 한참 망설였어요.': "So the first time you held out your hand, Tucker hesitated for a long while.", '뽀삐는 아직도 비 오는 밤이 무서워요. 하지만 이제는 기다릴 사람이 있다는 걸 알아요.': "Tucker is still scared of rainy nights. But now he knows there is someone to wait for.", '이야기': "Story", '이름을 알게 되면 이야기가 열려요.': "The story opens once you learn its name.", '간식': "Treat", '간식 주기': "Give a treat", '개껌': "Chew Bone", '고구마': "Sweet Potato", '생선 간식': "Fish Treat", '소고기 육포': "Beef Jerky", '오늘은 배가 불러요. 내일 또 줘요.': "Full for today. Try again tomorrow.", '이거 제일 좋아!': "My favorite!", '또 줘!': "More!", '꼬리가 멈추질 않아': "Can't stop wagging", '냠냠': "Nom nom", '맛있다': "Yummy", '고마워': "Thanks",
     // 개발자
     '개발자 전용': 'Developer only', '개발자 모드를 켰어요': 'Developer mode on', '개발자 모드를 껐어요': 'Developer mode off', '개발자 모드 끄기': 'Dev mode off', '걸음 새로고침': 'Refresh steps', '어제·그제 만보': '10K yesterday', '나뭇잎 +100': 'Leaves +100',
     '이용권 지금 끝내기': 'End pass now', '출석 끊김 테스트': 'Break streak', '깜짝 미션 지금': 'Surprise now', '알림 시험 (15초 뒤)': 'Test notification (15s)', '헬스 커넥트 설정': 'Health Connect settings', '광고 상태': 'Ad status', '흔들림 센서 켜기': 'Shake sensor on',
@@ -421,7 +427,7 @@ const I18N = (() => {
   const RULES = [
     R(n + '보 걷기', a => 'Walk ' + a + ' steps'), R('이번 주 ' + n + '보', a => a + ' steps this week'), R('이번 달 ' + n + '보', a => a + ' steps this month'), R('누적 ' + n + '보', a => a + ' steps in total'), R('하루 ' + n + '보', a => a + ' steps in a day'),
     R(n + '보 넘긴 날 ' + n + '일', (a, b) => b + ' days over ' + a + ' steps'), R(n + '보 넘긴 날', a => 'Days over ' + a + ' steps'), R(n + '일 연속 ' + n + '보', (a, b) => b + ' steps, ' + a + ' days in a row'), R('출석 ' + n + '일', a => 'Check in ' + a + ' days'),
-    R('누적 출석 ' + n + '일', a => a + ' check-ins in total'), R('쓰다듬기 ' + n + '번', a => 'Pet ' + a + (a === '1' ? ' time' : ' times')), R('누적 쓰다듬기 ' + n + '번', a => 'Pet ' + a + ' times in total'), R('친밀도 ' + n, a => 'Friendship ' + a),
+    R('누적 출석 ' + n + '일', a => a + ' check-ins in total'), R('쓰다듬기 ' + n + '번', a => 'Pet ' + a + (a === '1' ? ' time' : ' times')), R('누적 쓰다듬기 ' + n + '번', a => 'Pet ' + a + ' times in total'), R('친밀도 ' + n, a => 'Friendship ' + a), R('(.+)의 이야기', a => tr(a) + "'s story"), R('친밀도 ' + n + '에 열려요', a => 'Opens at friendship ' + a), R('친밀도 \\+' + n, a => 'Friendship +' + a), R('오늘 ' + n + ' / ' + n + ' · 친밀도가 올라요', (a, b) => 'Today ' + a + ' / ' + b + ' · raises friendship'), R('제일 좋아하는 간식이었어요!  \\(친밀도 \\+' + n + '\\)', a => 'That was its favorite!  (friendship +' + a + ')'), R('맛있게 먹었어요\\.  \\(친밀도 \\+' + n + '\\)', a => 'It enjoyed that.  (friendship +' + a + ')'),
     R('광고 ' + n + '번 보기', a => 'Watch ' + a + (a === '1' ? ' ad' : ' ads')), R('깜짝 미션 ' + n + '개 완료', a => 'Finish ' + a + ' surprise missions'), R('아이템 ' + n + '개 모으기', a => 'Collect ' + a + ' items'), R('아이템 ' + n + '개', a => a + ' items'),
     R('헤어 ' + n + '개 모으기', a => 'Collect ' + a + ' hairstyles'), R('모자 ' + n + '개 모으기', a => 'Collect ' + a + ' hats'), R('옷 ' + n + '개 모으기', a => 'Collect ' + a + ' outfits'), R('전설 아이템 ' + n + '개 갖기', a => 'Own ' + a + ' legendary item'),
     R('배경 ' + n + '개 사기', a => 'Buy ' + a + ' scene'), R('배경 ' + n + '개 모으기', a => 'Collect ' + a + ' scenes'), R('배경 ' + n + '개 전부 모으기', a => 'Collect all ' + a + ' scenes'), R('랜덤박스 ' + n + '개 열기', a => 'Open ' + a + ' boxes'), R('전설 상자 ' + n + '개 열기', a => 'Open ' + a + ' Legend Box'),
@@ -498,7 +504,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 40;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 41;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -870,6 +876,51 @@ function checkReveal() {
   modal('<h2>이름을 알았어요</h2><canvas width="24" height="24"></canvas><p>모르는 개가 아니었네요.<br>이 개의 이름은 <b>' + name + '</b>!</p>', null, m => dogThumb(m.querySelector('canvas'), dogLook({}, fur)));
 }
 const dogName = i => S.dogs[i].known ? CONFIG.dogNames[i] : '???';
+
+/* ===== 이야기: 친해질수록 그 개의 사연이 한 줄씩 열린다(이름을 안 뒤부터). 개마다 사연이 다르다 ===== */
+const STORY_AT = [500, 800, 1300, 2000, 3000];   // 친밀도. 500은 이름을 알게 되는 때(50,000보)와 같다
+const STORY = [
+  ['{n}는 원래 파란 대문 집 마당에 살았어요.', '어느 날 이삿짐 트럭이 왔어요. {n}는 같이 타는 줄 알고 꼬리를 흔들었어요.', '트럭이 떠난 뒤에도 {n}는 대문 앞에서 사흘을 기다렸어요.', '그 뒤로 {n}는 트럭 소리가 나면 끝까지 따라 달렸어요. 한 번도 그 트럭이 아니었어요.', '요즘 {n}는 트럭이 지나가도 따라가지 않아요. 대신 당신 발소리가 들리면 일어나요.'],
+  ['{n}는 시장에서 나물 파는 할머니와 살았어요.', '할머니는 {n}에게 꼭 생선 한 토막을 남겨 줬어요. {n}는 좌판 밑에서 하루 종일 기다렸어요.', '어느 겨울 아침, 할머니는 구급차를 타고 갔어요. {n}는 타지 못했어요.', '{n}는 지금도 가끔 그 시장에 가요. 좌판 자리에는 다른 사람이 앉아 있어요.', '{n}는 이제 시장 대신 당신과 걷는 길로 와요. 그래도 나물 냄새가 나면 잠깐 멈춰요.'],
+  ['{n}는 공사장 옆 풀숲에서 태어났어요. 다섯 형제 중 막내였어요.', '비가 많이 온 밤, 어미는 새끼를 한 마리씩 물어서 옮겼어요. {n} 차례에 어미는 돌아오지 않았어요.', '{n}는 혼자 크는 법을 배웠어요. 사람이 손을 들면 먼저 피하는 것도요.', '그래서 당신이 처음 손을 내밀었을 때 {n}는 한참 망설였어요.', '{n}는 아직도 비 오는 밤이 무서워요. 하지만 이제는 기다릴 사람이 있다는 걸 알아요.']
+];
+const storyLine = (di, i) => STORY[di % STORY.length][i].replace(/\{n\}/g, CONFIG.dogNames[di]);
+const storyOpen = di => { const d = S.dogs[di]; return d.known ? STORY_AT.filter(t => d.love >= t).length : 0; };
+function checkStory() {   // 새로 열린 줄이 있으면 팝업으로 보여 준다
+  const di = S.dog, d = S.dogs[di], n = storyOpen(di), seen = d.story || 0; if (n <= seen) return; d.story = n; save();
+  let h = ''; for (let i = seen; i < n; i++) h += '<p class="stline">' + storyLine(di, i) + '</p>';
+  modal('<h2>' + CONFIG.dogNames[di] + '의 이야기</h2><canvas width="24" height="24"></canvas><p class="muted">' + n + ' / ' + STORY_AT.length + '</p>' + h, [['확인', null]], m => dogThumb(m.querySelector('canvas'), dogLook({}, di)));
+}
+function storyBook() {
+  const di = S.dog, d = S.dogs[di], n = storyOpen(di); let h = '';
+  if (!d.known) h = '<p class="muted">이름을 알게 되면 이야기가 열려요.</p>';
+  else for (let i = 0; i < STORY_AT.length; i++) h += i < n ? '<p class="stline">' + storyLine(di, i) + '</p>' : '<p class="stline lock">친밀도 ' + fmt(STORY_AT[i]) + '에 열려요</p>';
+  modal('<h2>' + (d.known ? CONFIG.dogNames[di] + '의 이야기' : '이야기') + '</h2><canvas width="24" height="24"></canvas>' + h, [['닫기', null, 'white']], m => dogThumb(m.querySelector('canvas'), dogLook({}, di)));
+}
+
+/* ===== 간식: 나뭇잎으로 사서 준다. 친밀도가 오르고, 그 개가 좋아하는 간식이면 두 배. 하루 세 번까지 ===== */
+const SNACKS = [
+  { id: 'gum', name: '개껌', cost: 3, love: 5, art: ['.ww...ww.', 'wwww.wwww', 'wwwwwwwww', '.wwwwwww.', 'wwwwwwwww', 'wwww.wwww', '.ww...ww.'], pal: { w: '#fff6e0' } },
+  { id: 'yam', name: '고구마', cost: 6, love: 12, art: ['...pp....', '..pyyp...', '.pyyyyp..', '.pyyyyyp.', '..pyyyyp.', '...pyyp..', '....pp...'], pal: { p: '#8e4a8c', y: '#ffc54d' } },
+  { id: 'fish', name: '생선 간식', cost: 6, love: 12, art: ['.........', '..bbbb..b', '.bbwbbbbb', 'bbbbbbbb.', '.bbbbbbbb', '..bbbb..b', '.........'], pal: { b: '#6fb7f0', w: '#ffffff' } },
+  { id: 'jerky', name: '소고기 육포', cost: 12, love: 30, art: ['.rrrrrrr.', 'rrdrrrdrr', 'rrrrdrrrr', 'rdrrrrrdr', 'rrrdrrrrr', 'rrrrrdrrr', '.rrrrrrr.'], pal: { r: '#b5533c', d: '#7e3526' } }
+];
+const SNACK_FAV = ['yam', 'fish', 'jerky'], SNACK_MAX = 3;
+function snackIcon(cv, sn) { cv.width = 11; cv.height = 9; const c = cv.getContext('2d'); rows(c, sn.art.map(r => r.replace(/[^.]/g, 'o')), 0, 1, { o: '#3d3550' }); rows(c, sn.art.map(r => r.replace(/[^.]/g, 'o')), 2, 1, { o: '#3d3550' }); rows(c, sn.art.map(r => r.replace(/[^.]/g, 'o')), 1, 0, { o: '#3d3550' }); rows(c, sn.art.map(r => r.replace(/[^.]/g, 'o')), 1, 2, { o: '#3d3550' }); rows(c, sn.art, 1, 1, sn.pal); }
+function snackMenu() {
+  const d = day(), left = SNACK_MAX - (d.sn || 0), dog = S.dogs[S.dog], known = (dog.fav || []);
+  modal('<h2>간식 주기</h2><p class="muted">오늘 ' + (d.sn || 0) + ' / ' + SNACK_MAX + ' · 친밀도가 올라요</p><div class="mlist">' + SNACKS.map(sn => '<button class="mrow sn" data-sn="' + sn.id + '"' + (left > 0 ? '' : ' disabled') + '><canvas></canvas><b>' + sn.name + (known.includes(sn.id) ? ' <i class="favh">♥</i>' : '') + '</b><small>친밀도 +' + sn.love + '</small><span class="price">' + LEAF + sn.cost + '</span></button>').join('') + '</div>' + (left > 0 ? '' : '<p class="muted">오늘은 배가 불러요. 내일 또 줘요.</p>'),
+    [['닫기', null, 'white']], m => m.querySelectorAll('[data-sn]').forEach(b => { const sn = SNACKS.find(x => x.id === b.dataset.sn); snackIcon(b.querySelector('canvas'), sn); b.onclick = () => giveSnack(sn); }));
+}
+function giveSnack(sn) {
+  const d = day(), dog = S.dogs[S.dog]; if ((d.sn || 0) >= SNACK_MAX) return;
+  if (S.leaves < sn.cost) { toast('나뭇잎이 ' + (sn.cost - S.leaves) + '장 모자라요'); return; }
+  const fav = SNACK_FAV[S.dog % SNACK_FAV.length] === sn.id, gain = sn.love * (fav ? 2 : 1);
+  S.leaves -= sn.cost; d.sn = (d.sn || 0) + 1; dog.love += gain; S.snacks = (S.snacks || 0) + 1; if (fav) { dog.fav = dog.fav || []; if (!dog.fav.includes(sn.id)) dog.fav.push(sn.id); }
+  save(); $('overlay').classList.remove('on'); buzz('medium'); hearts(); if (fav) setTimeout(hearts, 250);
+  const t = fav ? pick(['이거 제일 좋아!', '또 줘!', '꼬리가 멈추질 않아']) : pick(['냠냠', '맛있다', '고마워']); think(t);
+  say((fav ? '제일 좋아하는 간식이었어요!' : '맛있게 먹었어요.') + '  (친밀도 +' + gain + ')'); refresh();
+}
 
 /* ===== 산책 화면 ===== */
 function renderHome() {
@@ -1407,9 +1458,9 @@ function go(name) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === name));
   RENDER[name](); $('main').scrollTop = 0;
 }
-function refresh() { passTick(); checkBadges(); renderTop(); renderAlert(); if (cur !== 'home') renderHome(); RENDER[cur](); if (artReady && !$('overlay').classList.contains('on')) checkSets(); }
+function refresh() { passTick(); checkBadges(); renderTop(); renderAlert(); if (cur !== 'home') renderHome(); RENDER[cur](); if (artReady && !$('overlay').classList.contains('on')) checkSets(); if (artReady && !$('overlay').classList.contains('on')) checkStory(); }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.go));
-$('leafPill').onclick = () => go('shop'); $('petTag').onclick = petDog; document.querySelectorAll('.qb').forEach(b => b.onclick = qTap); $('surChip').onclick = () => go('mission');
+$('loveRow').onclick = storyBook; $('snackBtn').onclick = e => { e.stopPropagation(); snackMenu(); }; $('leafPill').onclick = () => go('shop'); $('petTag').onclick = petDog; document.querySelectorAll('.qb').forEach(b => b.onclick = qTap); $('surChip').onclick = () => go('mission');
 $('scene').onclick = e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 120, y = (e.clientY - r.top) / r.height * 104; if (x > 24 && x < 58 && y > 70 && y < 100) tapDog(e.clientX, e.clientY); else if (x > 62 && x < 88 && y > 62 && y < 100) tapKid(e.clientX, e.clientY); };
 $('menuBtn').onclick = menu; $('todayLabel').onclick = devTap; $('healthBtn').onclick = () => syncHealth(true);
 $('main').addEventListener('click', e => {

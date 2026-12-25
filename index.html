@@ -517,7 +517,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 47;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 48;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -971,7 +971,8 @@ const DOG_MK = { 1: ['ear', '#b98058'], 2: ['blaze', '#ffffff'], 3: ['socks', '#
   25: ['half', '#b98058', '#a87648'], 26: ['tan', '#f0c27a'], 27: ['socks', '#f3b98a'], 28: ['stripes', '#b98058'], 30: ['blaze', '#ffffff'], 31: ['eye', '#f3b98a'], 32: ['star', '#ffffff'],
   33: ['tux', '#ffffff'], 34: ['socks', '#ffffff'], 35: ['tan', '#f0c27a'], 36: ['half', '#8d91a6', '#6f7288'] };
 const DOG_FUR = { 12: 0, 22: 14 };
-DOGS.forEach((d, i) => { if (DOG_MK[i]) d.mk = DOG_MK[i]; if (DOG_FUR[i] != null) d.fur = DOG_FUR[i]; });
+const DOG_EYE = { 22: '#ffffff' };   // 까만 연탄이만 흰 눈
+DOGS.forEach((d, i) => { if (DOG_MK[i]) d.mk = DOG_MK[i]; if (DOG_FUR[i] != null) d.fur = DOG_FUR[i]; if (DOG_EYE[i]) d.ey = DOG_EYE[i]; });
 CONFIG.dogNames = DOGS.map(d => d.name); CONFIG.maxDogs = DOGS.length;
 const STORY_BUY = [0, 20, 40, 70, 0], STORY_WAIT = 7 * 86400000;   // 다음 줄 미리 열기 값(나뭇잎). 앞줄이 열린 지 7일이 지나도 못 열었을 때만 살 수 있다. 마지막 줄은 못 산다
 const storyLine = (di, i) => DOGS[di].story[i];

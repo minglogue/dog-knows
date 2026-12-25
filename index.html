@@ -247,10 +247,12 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .tutdots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.tutdots i{width:8px;height:8px;border-radius:50%;background:#d9d3c4;display:block}.tutdots i.on{background:var(--ink)}
 .rdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
 #modal .bdwin canvas{width:44px;height:44px;margin:0;border:0;border-radius:0;background:none;animation:none;image-rendering:pixelated}
-.menub{position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:var(--card);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;z-index:3}.menub i{display:block;width:4px;height:4px;background:var(--ink)}
+.menub{position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:var(--card);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;padding:0;z-index:3}.menub i{display:block;width:4px;height:4px;background:var(--ink)}
 .mver{color:var(--mute);font-size:12px;margin-top:-4px}.mlist{display:flex;flex-direction:column;margin:8px 0 6px;border:2px solid var(--ink);border-radius:14px;overflow:hidden;text-align:left}
 .mrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:10px 12px;background:var(--card);border:0;border-top:2px dashed var(--line);text-align:left;width:100%;font:inherit}.mrow:first-child{border-top:0}
 .mrow b{font-size:13px}.mrow small{grid-column:1;color:var(--mute);font-size:11px}.mrow span{grid-row:1/3;grid-column:2;font-weight:700}.mrow.off{opacity:.55}.mnote{color:var(--mute);font-size:11px}
+.mrow.tg span{width:34px;height:20px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);position:relative;display:block}.mrow.tg span i{position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--ink);transition:left .15s}
+.mrow.tg.on span{background:var(--leaf)}.mrow.tg.on span i{left:16px}
 </style>
 </head>
 <body>
@@ -401,7 +403,7 @@ const I18N = (() => {
     '앱에서만 연결할 수 있어요': 'Only works in the app', '앱에서만 확인할 수 있어요': 'Only works in the app',
     // 메뉴, 업데이트, 알림
     '업데이트 확인': 'Check for updates', '새 화면이 있으면 받아 와요': 'Downloads a newer version if there is one', '확인하는 중…': 'Checking…', '확인하지 못했어요': "Couldn't check", '새 버전을 받았어요. 앱을 나갔다 오면 바뀌어요': 'New version downloaded. Leave and come back to switch',
-    '알림': 'Notifications', '꺼짐': 'Off', '켜짐 · 저녁 출석, 깜짝 미션': 'On · evening check-in, surprise missions', '튜토리얼 다시 보기': 'Replay tutorial', 'Google 계정 연결': 'Google account', '준비 중 · 지금은 이 폰에만 저장돼요': 'Coming soon · saved on this phone only for now',
+    '알림': 'Notifications', '꺼짐': 'Off', '켜짐': 'On', '깜짝 미션만': 'Surprise missions only', '저녁 출석만': 'Evening check-in only', '저녁 출석 알림': 'Evening check-in', '저녁 8시까지 안 들어왔을 때': "If you haven't opened the app by 8 PM", '깜짝 미션 알림': 'Surprise missions', '깜짝 미션이 시작될 때': 'When a surprise mission starts', '뒤로': 'Back', '한국어': '한국어', '켜짐 · 저녁 출석, 깜짝 미션': 'On · evening check-in, surprise missions', '튜토리얼 다시 보기': 'Replay tutorial', 'Google 계정 연결': 'Google account', '준비 중 · 지금은 이 폰에만 저장돼요': 'Coming soon · saved on this phone only for now',
     '걸음 수는 폰의 헬스 앱에서 읽어 와요.': "Steps are read from your phone's health app.", '앱을 지우면 저장한 내용도 지워져요.': 'Deleting the app deletes your progress.', '언어 · Language': '언어 · Language', 'English → 한국어': 'English → 한국어', '한국어 → English': '한국어 → English',
     '알림이 꺼져 있어요. 폰 설정에서 허용해 주세요': 'Notifications are off. Allow them in phone settings', '모르는개가 기다리고 있어요': 'The dog is waiting', '아직 오늘 산책을 안 했어요. 잠깐 들어와요.': "You haven't walked today. Drop by for a moment.",
     '지금 들어오면 깜짝 미션이 시작돼요.': 'Open now to start a surprise mission.', '같이 산책하러 가요.': "Let's go for a walk.", '연속 출석을 이어가요!': 'Keep your streak going!', '알림 시험': 'Test notification', '이 알림이 보이면 잘 되는 거예요.': 'If you see this, it works.',
@@ -492,7 +494,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 34;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 35;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -990,12 +992,12 @@ function surPlan(k) {   // 그날의 깜짝 미션 예정 시각(분). 오전 9�
   const old = dkey(addDays(new Date(), -2)); Object.keys(S.surPlan).forEach(x => { if (x < old) delete S.surPlan[x]; }); return S.surPlan[k]; }
 function surDay() { const d = day(); if (!d.sur) d.sur = { t: surPlan(dkey()).slice(), l: [] }; return d.sur; }
 /* 예약 알림: 깜짝 미션 시각과, 저녁 8시까지 안 들어왔을 때의 출석 알림. 오늘과 앞으로 이틀 치를 통째로 다시 건다 */
-function notifItems() { if (S.notifOff) return [];
+function notifItems() { if (S.notifOff) { S.notifOffE = S.notifOffS = 1; delete S.notifOff; }   // 예전의 한꺼번에 끄기를 종류별 끄기로 옮긴다
   const out = [], now = new Date(), at = (dayOff, min) => { const d = addDays(now, dayOff); d.setHours(Math.floor(min / 60), min % 60, 0, 0); return d.getTime(); };
   const s = surDay(), streak = attStreak();
   for (let off = 0; off <= 2; off++) { const k = dkey(addDays(now, off)), t = off === 0 ? s.t : surPlan(k);
-    t.forEach((min, i) => { if (off === 0 && i < s.l.length) return; const when = at(off, min); if (when > Date.now() + 60000) out.push({ id: 100 + off * 10 + i, at: when, title: '깜짝 미션 도착!', body: '지금 들어오면 깜짝 미션이 시작돼요.' }); });
-    if (off > 0) out.push({ id: 100 + off * 10 + 5, at: at(off, 20 * 60), title: off === 1 && streak > 0 ? '오늘 출석하면 연속 ' + (streak + 1) + '일' : '모르는개가 기다리고 있어요', body: off === 1 && streak > 0 ? '아직 오늘 산책을 안 했어요. 잠깐 들어와요.' : '같이 산책하러 가요.' }); }
+    t.forEach((min, i) => { if (off === 0 && i < s.l.length) return; const when = at(off, min); if (!S.notifOffS && when > Date.now() + 60000) out.push({ id: 100 + off * 10 + i, at: when, title: '깜짝 미션 도착!', body: '지금 들어오면 깜짝 미션이 시작돼요.' }); });
+    if (off > 0 && !S.notifOffE) out.push({ id: 100 + off * 10 + 5, at: at(off, 20 * 60), title: off === 1 && streak > 0 ? '오늘 출석하면 연속 ' + (streak + 1) + '일' : '모르는개가 기다리고 있어요', body: off === 1 && streak > 0 ? '아직 오늘 산책을 안 했어요. 잠깐 들어와요.' : '같이 산책하러 가요.' }); }
   return out.map(o => Object.assign(o, { title: I18N.tr(o.title), body: I18N.tr(o.body) }));   // 알림 글자도 고른 언어로
 }
 function scheduleNotifs() { if (!Notify || !Notify.schedule) return; try { Notify.schedule({ items: notifItems() }).catch(() => {}); save(); } catch (e) {} }
@@ -1294,26 +1296,35 @@ async function syncHealth(ask) {
 }
 
 /* ===== 메뉴 (홈 왼쪽 위 점 세 개) ===== */
+const notiState = () => (S.notifOffE && S.notifOffS ? '꺼짐' : S.notifOffE ? '깜짝 미션만' : S.notifOffS ? '저녁 출석만' : '켜짐');
 function menu() {
   const row = (k, t, s) => '<button class="mrow" data-m="' + k + '"><b>' + t + '</b><small>' + (s || '') + '</small><span>›</span></button>';
   const hs = !NATIVE ? '웹 미리보기' : S.healthLinked ? srcName() + ' 연결됨' : '연결 안 됨';
   modal('<h2>Dog Knows</h2><p class="mver" id="mver">모르는개 산책 · 화면 ' + WEB_V + '</p><div class="mlist">' +
       row('upd', '업데이트 확인', '새 화면이 있으면 받아 와요') +
       row('health', '걸음 연동', hs) +
-      row('noti', '알림', S.notifOff ? '꺼짐' : '켜짐 · 저녁 출석, 깜짝 미션') +
-      row('pass', '자유이용권', passOn() ? '이용중' : '모든 아이템 입어 보기') +
+      row('noti', '알림', notiState()) +
+      row('lang', '언어 · Language', I18N.lang === 'en' ? 'English' : '한국어') +
       row('tut', '튜토리얼 다시 보기', '') +
-      '<button class="mrow" data-m="lang"><b>언어 · Language</b><small>' + (I18N.lang === 'en' ? 'English → 한국어' : '한국어 → English') + '</small><span>›</span></button>' +
-      '<div class="mrow off"><b>Google 계정 연결</b><small>준비 중 · 지금은 이 폰에만 저장돼요</small></div></div>' +
-      '<p class="mnote">걸음 수는 폰의 헬스 앱에서 읽어 와요.<br>앱을 지우면 저장한 내용도 지워져요.</p>', [['닫기', null, 'white']],
+      '<div class="mrow off"><b>Google 계정 연결</b><small>준비 중 · 지금은 이 폰에만 저장돼요</small></div></div>', [['닫기', null, 'white']],
     m => { if (Update) Update.status().then(r => { const e = document.getElementById('mver'); if (e) e.textContent = '모르는개 산책 · 앱 ' + r.app + ' · 화면 ' + WEB_V; }).catch(() => {});
       m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const k = b.dataset.m, sm = b.querySelector('small'), close = () => $('overlay').classList.remove('on');
         if (k === 'upd') { if (!Update) { sm.textContent = '앱에서만 확인할 수 있어요'; return; } sm.textContent = '확인하는 중…'; Update.check().then(r => { sm.textContent = r.last + (r.pending ? ' · 앱을 나갔다 오면 바뀌어요' : ''); }).catch(() => { sm.textContent = '확인하지 못했어요'; }); }
         else if (k === 'health') { close(); if (NATIVE) syncHealth(true); else toast('앱에서만 연결할 수 있어요'); }
-        else if (k === 'noti') { S.notifOff = S.notifOff ? 0 : 1; save(); if (!S.notifOff && Notify) { S.notifAsked = 1; try { Notify.permission({ ask: true }).then(scheduleNotifs).catch(() => {}); } catch (e) {} } else scheduleNotifs(); sm.textContent = S.notifOff ? '꺼짐' : '켜짐 · 저녁 출석, 깜짝 미션'; }
-        else if (k === 'pass') { close(); passInfo(); }
-        else if (k === 'lang') { save(); setTimeout(() => I18N.set(I18N.lang === 'en' ? 'ko' : 'en'), 350); }
+        else if (k === 'noti') menuNoti();
+        else if (k === 'lang') menuLang();
         else if (k === 'tut') { close(); tutorial(0); } }); });
+}
+function menuNoti() {   // 알림 종류별로 켜고 끈다
+  const tg = (k, t, s, off) => '<button class="mrow tg' + (off ? '' : ' on') + '" data-n="' + k + '"><b>' + t + '</b><small>' + s + '</small><span><i></i></span></button>';
+  modal('<h2>알림</h2><div class="mlist">' + tg('E', '저녁 출석 알림', '저녁 8시까지 안 들어왔을 때', S.notifOffE) + tg('S', '깜짝 미션 알림', '깜짝 미션이 시작될 때', S.notifOffS) + '</div>', [['뒤로', menu, 'white']],
+    m => m.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const key = 'notifOff' + b.dataset.n; S[key] = S[key] ? 0 : 1; b.classList.toggle('on', !S[key]); save();
+      if (!S[key] && Notify) { S.notifAsked = 1; try { Notify.permission({ ask: true }).then(scheduleNotifs).catch(() => {}); } catch (e) {} } else scheduleNotifs(); }));
+}
+function menuLang() {
+  const it = (k, t) => '<button class="mrow" data-l="' + k + '"><b>' + t + '</b><small></small><span>' + (I18N.lang === k ? '✓' : '') + '</span></button>';
+  modal('<h2>언어 · Language</h2><div class="mlist">' + it('ko', '한국어') + it('en', 'English') + '</div>', [['뒤로', menu, 'white']],
+    m => m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const l = b.dataset.l; if (l === I18N.lang) { menu(); return; } save(); setTimeout(() => I18N.set(l), 350); }));
 }
 
 /* ===== 개발자 전용 (출시 때 이 묶음과 devTap을 지운다) ===== */

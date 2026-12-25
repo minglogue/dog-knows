@@ -312,7 +312,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 28;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 29;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -967,9 +967,13 @@ function showOdds() {
   let t = '<h2>랜덤박스 확률</h2><table><tr><th>상자</th>' + RAR.map(r => '<th>' + r.k + '</th>').join('') + '</tr>' + CONFIG.boxes.map(b => '<tr><td>' + b.name + '</td>' + b.odds.map(o => '<td>' + (o ? o + '%' : '-') + '</td>').join('') + '</tr>').join('') + '</table>';
   modal(t + '<p class="muted" style="font-size:12px">이미 가진 아이템은 나오지 않아요. 한 등급을 다 모으면 그 위 등급이 나와요.</p>');
 }
-function openBox(bi) {
+function openBox(bi, sure) {
   const b = CONFIG.boxes[bi], pool = boxPool(b.min); if (!pool.length) return;
   if (S.leaves < b.cost) { toast('나뭇잎이 ' + (b.cost - S.leaves) + '장 모자라요'); return; }
+  if (!sure) {   // 잘못 눌러 나뭇잎을 쓰지 않도록 한 번 묻는다. 나뭇잎 버튼을 눌러야 열린다
+    modal('<img src="' + ART.box[bi] + '" alt="" style="width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto 6px"><h2>' + b.name + '를 여시겠습니까?</h2><p>' + b.sub + ' 아이템이 하나 나와요.<br>나뭇잎 ' + b.cost + '장을 써요.</p>',
+      [['취소', null, 'white'], ['열기', () => openBox(bi, true)]], m => { const bs = m.querySelectorAll('.rowb .btn'); bs[bs.length - 1].innerHTML = LEAF + b.cost; });
+    return; }
   let r = Math.random() * 100, tier = b.min; for (let i = 0; i < 4; i++) { if (r < b.odds[i]) { tier = i; break; } r -= b.odds[i]; }
   const has = t => pool.some(i => i.rar === t); let t = tier; while (t <= 3 && !has(t)) t++; if (t > 3) { t = tier; while (t >= b.min && !has(t)) t--; }
   const cand = pool.filter(i => i.rar === t), it = cand[Math.floor(Math.random() * cand.length)];

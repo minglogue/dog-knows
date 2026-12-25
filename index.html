@@ -141,6 +141,11 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .bd .md{width:48px;height:48px;border-radius:50%;margin:0 auto 6px;border:2px solid var(--ink);background:var(--cream);display:flex;align-items:center;justify-content:center}
 .bd .md canvas{width:33px;height:33px}
 .bd b{display:block;font-size:11px}.bd small{color:var(--mute)}
+.bd{position:relative}.bd.new::after,.ndot{content:"";position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--coral);border:2px solid var(--ink)}
+.seg button{position:relative}.ndot{right:14px;top:6px;display:block}
+.bdwin{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:10px}.bdwin .bd{width:88px;background:var(--cream);animation:bdwin .5s cubic-bezier(.3,1.6,.5,1) both}.bdwin .bd:nth-child(2){animation-delay:.12s}.bdwin .bd:nth-child(3){animation-delay:.24s}.bdwin .bd:nth-child(n+4){animation-delay:.36s}
+.bdwin .md{width:60px;height:60px;background:var(--yellow)}.bdwin .md canvas{width:44px;height:44px}
+@keyframes bdwin{0%{opacity:0;transform:scale(.3) rotate(-18deg)}100%{opacity:1;transform:none}}
 .bd.no{background:#f3f1f7;border-color:#a9a3ba;box-shadow:none;color:#a9a3ba}.bd.no .md{background:#dcd8e6;border-color:#a9a3ba;color:#a9a3ba}
 /* 통계 */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -241,6 +246,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 #modal .tutpic{width:100%;height:auto;aspect-ratio:120/56;border:2px solid var(--ink);border-radius:12px;image-rendering:pixelated;display:block;margin-bottom:10px}
 .tutdots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.tutdots i{width:8px;height:8px;border-radius:50%;background:#d9d3c4;display:block}.tutdots i.on{background:var(--ink)}
 .rdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+#modal .bdwin canvas{width:44px;height:44px;margin:0;border:0;border-radius:0;background:none;animation:none;image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -312,7 +318,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 29;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 30;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -1033,11 +1039,12 @@ function claimables(m) {
   SPECIAL.forEach(s => { if (!S.claimed[spKey(s)] && s.on()) { const [v, g] = s.p(); if (v >= g) n++; } });
   return n;
 }
-function renderAlert() { document.querySelector('[data-go="mission"]').classList.toggle('alert', claimables() > 0); }
+function renderAlert() { document.querySelector('[data-go="mission"]').classList.toggle('alert', claimables() > 0 || (S.badgeNew || []).length > 0); }
 function renderMission() {
-  const m = metrics(); let h = '<div class="top"><h1>미션</h1>' + pillHTML() + '</div><div class="seg"><button data-mtab="m"' + (mTab === 'm' ? ' class="on"' : '') + '>미션</button><button data-mtab="b"' + (mTab === 'b' ? ' class="on"' : '') + '>뱃지</button></div>';
+  const m = metrics(); let h = '<div class="top"><h1>미션</h1>' + pillHTML() + '</div><div class="seg"><button data-mtab="m"' + (mTab === 'm' ? ' class="on"' : '') + '>미션</button><button data-mtab="b"' + (mTab === 'b' ? ' class="on"' : '') + '>뱃지' + ((S.badgeNew || []).length && mTab !== 'b' ? '<i class="ndot"></i>' : '') + '</button></div>';
   if (mTab === 'b') {
-    h += '<h3>뱃지<small>' + S.badges.length + ' / ' + BADGES.length + '</small></h3><div class="bdgrid">' + BADGES.map(b => { const on = S.badges.includes(b.id); return '<div class="bd' + (on ? '' : ' no') + '"><div class="md"><canvas width="11" height="11" data-badge="' + b.id + '"></canvas></div><b>' + b.name + '</b><small>' + b.desc + '</small></div>'; }).join('') + '</div>';
+    h += '<h3>뱃지<small>' + S.badges.length + ' / ' + BADGES.length + '</small></h3><div class="bdgrid">' + BADGES.map(b => { const on = S.badges.includes(b.id); return '<div class="bd' + (on ? '' : ' no') + ((S.badgeNew || []).includes(b.id) ? ' new' : '') + '"><div class="md"><canvas width="11" height="11" data-badge="' + b.id + '"></canvas></div><b>' + b.name + '</b><small>' + b.desc + '</small></div>'; }).join('') + '</div>';
+    if ((S.badgeNew || []).length) { S.badgeNew = []; save(); setTimeout(renderAlert, 0); }   // 한 번 보여 주면 점을 지운다
   } else {
     const act = surActive(), won = surWon();
     if (act || won.length) { h += '<h3>깜짝 미션<small id="surLeft">' + (act ? '남은 시간 ' + left(act.e) : '') + '</small></h3><div class="card mcard hot">';
@@ -1063,7 +1070,17 @@ function claim(code) { buzz('medium');
   else if (k === 's') { const x = surWon().find(z => z.s === +a); if (x) { x.st = 2; r = SUR[x.i].r; } }
   if (r) giveLeaves(r, '미션 완료! 나뭇잎 +' + r); refresh();
 }
-function checkBadges() { const m = metrics(); BADGES.forEach(b => { if (!S.badges.includes(b.id) && b.t(m)) { S.badges.push(b.id); toast('뱃지 획득: ' + b.name); save(); } }); }
+/* 새 뱃지: 팝업으로 알리고(확인을 눌러야 닫힌다) 뱃지 탭을 열어 볼 때까지 빨간 점을 붙여 둔다 */
+let badgeQueue = [], badgeWait = false;
+function checkBadges() { const m = metrics(); let got = false; S.badgeNew = S.badgeNew || [];
+  BADGES.forEach(b => { if (!S.badges.includes(b.id) && b.t(m)) { S.badges.push(b.id); S.badgeNew.push(b.id); badgeQueue.push(b.id); got = true; } });
+  if (got) { save(); if (!badgeWait) { badgeWait = true; setTimeout(() => whenFree(badgePopup), 500); } } }
+function badgePopup() { badgeWait = false; const ids = badgeQueue; badgeQueue = []; if (!ids.length) return; const L = ids.map(id => BADGES.find(b => b.id === id));
+  modal('<div class="bdwin">' + L.map(b => '<div class="bd"><div class="md"><canvas width="11" height="11" data-badge="' + b.id + '"></canvas></div><b>' + b.name + '</b><small>' + b.desc + '</small></div>').join('') + '</div><h2>뱃지 획득!</h2><p>' + (L.length > 1 ? '새 뱃지 ' + L.length + '개를 받았어요.' : '새 뱃지를 받았어요.') + '</p>',
+    [['확인', () => { renderAlert(); if (badgeQueue.length) whenFree(badgePopup); }]],
+    m => { m.querySelectorAll('canvas[data-badge]').forEach(cv => badgeIcon(cv, BADGES.find(x => x.id === cv.dataset.badge), true));
+      const r = m.querySelector('.bdwin').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; fireworks(x, y); setTimeout(() => burst(x, y, ['#ffd24d', '#fff3b0', '#ffb400', '#ffffff'], 16, 70), 180); });
+  renderAlert(); }
 
 /* ===== 통계 ===== */
 function renderStats() {

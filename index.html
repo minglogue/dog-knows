@@ -504,7 +504,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 41;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 42;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -900,7 +900,7 @@ function storyBook() {
 
 /* ===== 간식: 나뭇잎으로 사서 준다. 친밀도가 오르고, 그 개가 좋아하는 간식이면 두 배. 하루 세 번까지 ===== */
 const SNACKS = [
-  { id: 'gum', name: '개껌', cost: 3, love: 5, art: ['.ww...ww.', 'wwww.wwww', 'wwwwwwwww', '.wwwwwww.', 'wwwwwwwww', 'wwww.wwww', '.ww...ww.'], pal: { w: '#fff6e0' } },
+  { id: 'gum', name: '개껌', cost: 3, love: 5, art: ['.........', '.w.....w.', 'www...www', '.wwwwwww.', 'www...www', '.w.....w.', '.........'], pal: { w: '#fff6e0' } },
   { id: 'yam', name: '고구마', cost: 6, love: 12, art: ['...pp....', '..pyyp...', '.pyyyyp..', '.pyyyyyp.', '..pyyyyp.', '...pyyp..', '....pp...'], pal: { p: '#8e4a8c', y: '#ffc54d' } },
   { id: 'fish', name: '생선 간식', cost: 6, love: 12, art: ['.........', '..bbbb..b', '.bbwbbbbb', 'bbbbbbbb.', '.bbbbbbbb', '..bbbb..b', '.........'], pal: { b: '#6fb7f0', w: '#ffffff' } },
   { id: 'jerky', name: '소고기 육포', cost: 12, love: 30, art: ['.rrrrrrr.', 'rrdrrrdrr', 'rrrrdrrrr', 'rdrrrrrdr', 'rrrdrrrrr', 'rrrrrdrrr', '.rrrrrrr.'], pal: { r: '#b5533c', d: '#7e3526' } }

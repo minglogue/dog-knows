@@ -494,7 +494,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 35;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 36;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -1412,7 +1412,8 @@ function start(hotData) {
   load(hotData); try { if (!NATIVE && !localStorage.getItem(KEY)) S.dev = true; } catch (e) { S.dev = true; }   // 웹 미리보기는 걸음이 안 들어오므로 테스트 버튼을 켜 둔다
   day(); surTick(); healthUI(); idleLine();
   loadArt().then(() => { refresh(); requestAnimationFrame(loop); if (!S.tut) tutorial(0); widgetFont(); whenFree(() => { checkForgive(); attend(); pushWidget(); scheduleNotifs(); }); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { scheduleNotifs(); if (Update && !adBusy) setTimeout(() => { if (document.hidden) Update.apply().catch(() => {}); }, 400); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pushWidget(); scheduleNotifs();   // 앱을 나갈 때마다 지금 모습을 위젯에 넘긴다(옷장에 머문 채 나가도, 이용권이 끝난 뒤에도 맞게)
+    if (Update && !adBusy) setTimeout(() => { if (document.hidden) Update.apply().catch(() => {}); }, 400); } });
   if (Update) { let told = false; const tell = r => { if (r && r.pending && !told) { told = true; toast('새 버전을 받았어요. 앱을 나갔다 오면 바뀌어요'); } };
     setTimeout(() => Update.status().then(tell).catch(() => {}), 9000); try { Update.addListener('ready', tell); } catch (e) {} }   // 앱을 나갈 때 최신 상태로 알림을 다시 건다   // 앱을 열면 그날 출석은 자동으로 된다
   if (NATIVE) { if (S.healthLinked) syncHealth(false);

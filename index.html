@@ -498,7 +498,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 39;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 40;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -733,7 +733,7 @@ const BICON = {
 };
 function badgeIcon(cv, b, on) {
   const c = cv.getContext('2d'); c.clearRect(0, 0, 11, 11); const lock = { o: '#a9a3ba' }; 'BWRYGCbfgenwbVUS'.split('').forEach(k => lock[k] = '#cfcbd9');
-  if (b.ic === 'dog') rows(c, ['...ooooo...', '..ogfffgo..', '.ogfffffgo.', '.ofeffeffo.', '.ofeffeffo.', '.obfnnfbbo.', '.offwwfffo.', '..offfffo..', '...ooooo...'], 0, 1, on ? dogPal({ fur: 0 }) : lock);   // 뱃지용 작은 개 얼굴(원 안에 들어가게 11칸 폭) else rows(c, BICON[b.ic], 0, 0, on ? Object.assign({}, BPAL, b.pal) : lock);
+  if (b.ic === 'dog') rows(c, ['..ooooooo..', '.oggfffggo.', 'oggfffffggo', 'oggefffeggo', 'ogfefffefgo', '.obbfnfbbo.', '.offfwfffo.', '..ooooooo..'], 0, 2, on ? dogPal({ fur: 0 }) : lock);   // 뱃지용 작은 개 얼굴(원 안에 들어가게 11칸 폭, 게임 속 개처럼 양쪽 위가 회색 귀) else rows(c, BICON[b.ic], 0, 0, on ? Object.assign({}, BPAL, b.pal) : lock);
 }
 const LINES_EARLY = ['(간식 생각 중)', '(저 냄새 뭐지…)', '(산책 좋다)', '(이 사람 누구지)', '(꼬리가 저절로 흔들린다)', '(배고프다)', '(또 걷고 싶다)', '(조금 졸리다)', '(킁킁)', '(같이 걸으니까 좋다)'];   // 아직 이름을 모르는 개는 말 대신 괄호 속 생각이 보인다
 const LINES = ['오늘도 걷자. 나는 준비됐어.', '아까 그 냄새, 다시 맡으러 가자.', '너 걸음 소리가 좋아.', '나뭇잎 주우면 나도 보여줘.', '천천히 가도 돼. 같이 가는 게 좋으니까.'];

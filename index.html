@@ -253,6 +253,9 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .mrow b{font-size:13px}.mrow small{grid-column:1;color:var(--mute);font-size:11px}.mrow span{grid-row:1/3;grid-column:2;font-weight:700}.mrow.off{opacity:.55}.mnote{color:var(--mute);font-size:11px}
 .mrow.tg span{width:34px;height:20px;border:2px solid var(--ink);border-radius:999px;background:var(--bg);position:relative;display:block}.mrow.tg span i{position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--ink);transition:left .15s}
 .mrow.tg.on span{background:var(--leaf)}.mrow.tg.on span i{left:16px}
+.setbx{display:flex;align-items:center;gap:10px;width:100%;background:#e8f4fb;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;box-shadow:0 3px 0 var(--ink);text-align:left;font:inherit;margin-bottom:4px}
+.setbx img,.setimg{filter:hue-rotate(150deg) saturate(1.3)}.setbx img{width:48px;image-rendering:pixelated}.setbx>span:nth-child(2){flex:1;min-width:0}.setbx b{display:block;font-size:13px}.setbx small{color:var(--mute);font-size:11px}.setbx:disabled{opacity:.55}
+.pr.setp{color:#2f7fb0;font-weight:700}
 </style>
 </head>
 <body>
@@ -382,7 +385,7 @@ const I18N = (() => {
     '미리보기': 'Preview', '자유이용권 사용중': 'Free Pass on', '세트 입어보기': 'Try the set', '초기화': 'Reset', '미리보기의 아이템을 전부 구매하시겠습니까?': 'Buy everything in the preview?', '입고 있는 아이템을 전부 소장하시겠습니까?': 'Keep everything you are wearing?',
     '구매했어요. 바로 입혔어요!': 'Bought it and put it on!', '세트 완성!': 'Set complete!', '같이 걷는 개': 'Walking buddy', '배경을 가지고 있어요.': 'You own this scene.',
     // 상점
-    '랜덤박스': 'Mystery boxes', '확률 보기': 'Odds', '랜덤박스 확률': 'Box odds', '상자': 'Box', '오늘의 상점': "Today's shop", '자유이용권 · 무료 나뭇잎': 'Free Pass · Free leaves', '자유이용권': 'Free Pass', '자유이용권 이용중': 'Free Pass active', '광고 보기': 'Watch an ad',
+    '랜덤박스': 'Mystery boxes', '세트상자': 'Set Box', '세트': 'Set', '아직 없는 세트 조각이 하나 나와요': 'One set piece you do not have yet', '아직 없는 세트 조각이 하나 나와요.': 'You get one set piece you do not have yet.', '세트 조각을 다 모았어요': 'All set pieces collected', '세트상자를 여시겠습니까?': 'Open the Set Box?', '네 가지를 다 모으면 배경이 열려요. 조각은 상점의 세트상자에서 나와요.': 'Collect all four to unlock the scene. Pieces come from the Set Box in the shop.', '세트 조각은 세트상자에서만 나와요. 아직 없는 조각 가운데 하나가 같은 확률로 나와요.': 'Set pieces only come from the Set Box. Each missing piece is equally likely.', '배경 1개 열기': 'Unlock 1 scene', '확률 보기': 'Odds', '랜덤박스 확률': 'Box odds', '상자': 'Box', '오늘의 상점': "Today's shop", '자유이용권 · 무료 나뭇잎': 'Free Pass · Free leaves', '자유이용권': 'Free Pass', '자유이용권 이용중': 'Free Pass active', '광고 보기': 'Watch an ad',
     '나뭇잎 충전': 'Get leaves', '테스트판: 돈이 나가지 않아요': 'Test build: no real charge', '테스트판: 돈이 나가지 않아요.': 'Test build: no real charge.', '두근두근…': 'Here it comes…', '나뭇잎이 모자라요': 'Not enough leaves',
     '이미 가진 아이템은 나오지 않아요. 한 등급을 다 모으면 그 위 등급이 나와요.': "You never get an item you already own. Once a tier is complete, you get the next tier up.",
     '옷, 개 아이템, 배경을 전부 입을 수 있어요.': 'Wear every outfit, dog item and scene.', '입는 동안만 쓸 수 있어요. 소장하려면 나뭇잎으로 사요.': 'Yours only while the pass is on. Buy with leaves to keep.', '세트는 소장해야 완성돼요.': 'Sets only complete with items you own.',
@@ -430,7 +433,7 @@ const I18N = (() => {
     R('오늘 출석하면 연속 ' + n + '일', a => 'Check in today for a ' + a + '-day streak'), R('연속 ' + n + '일', a => a + '-day streak'), R('연속 출석 ' + n + '일', a => a + '-day streak'), R('오늘 출석하면 연속 ' + n + '일을 이어가요\\.', a => 'Check in today to keep your ' + a + '-day streak.'), R('친밀도 ' + n, a => 'Friendship ' + a),
     R('새 모르는개까지 ' + n + ' / ' + n, (a, b) => 'New dog in ' + a + ' / ' + b), R('새 뱃지 ' + n + '개를 받았어요\\.', a => 'You earned ' + a + ' new badges.'), R('깜짝 미션 (\\S+)', a => 'Surprise ' + a), R('깜짝 미션이 떴어요: (.+)', a => 'Surprise mission: ' + tr(a)),
     R('남은 시간 (.+)', a => 'Time left ' + a), R('(.+) 배경이 열렸어요\\.?', a => tr(a) + ' scene unlocked'), R('세트 완성! (.+) 배경이 열렸어요', a => 'Set complete! ' + tr(a) + ' unlocked'), R('(.+) 세트', a => tr(a) + ' set'),
-    R('세트 ' + n + ' ?/ ?' + n, (a, b) => 'Set ' + a + '/' + b), R(n + ' 보유', a => a + ' owned'), R(n + '개 보유', a => a + ' owned'), R('더 보기 \\(' + n + '개 남음\\)', a => 'More (' + a + ' left)'), R('미리보기 ?', () => 'Preview '),
+    R('세트 ' + n + ' ?/ ?' + n, (a, b) => 'Set ' + a + '/' + b), R('세트 조각 ' + n + ' / ' + n, (a, b) => 'Set pieces ' + a + ' / ' + b), R('(.+) 세트 ' + n + ' / ' + n, (a, b, c) => tr(a) + ' set ' + b + ' / ' + c), R(n + ' 보유', a => a + ' owned'), R(n + '개 보유', a => a + ' owned'), R('더 보기 \\(' + n + '개 남음\\)', a => 'More (' + a + ' left)'), R('미리보기 ?', () => 'Preview '),
     R('네 가지를 다 모으면 배경이 열려요\\. 배경만 바로 사면 ' + n, a => 'Collect all four to unlock the scene. Or buy the scene alone for ' + a), R('네 가지를 다 모으면 배경이 열려요\\. 배경만 바로 사면', () => 'Collect all four to unlock the scene. Or buy the scene alone for'),
     R(n + '% 할인 · 자정에 바뀌어요', a => a + '% off · changes at midnight'), R(n + '일 무료로 시작 ›', a => a + '-day free trial ›'), R(n + '일 무료로 시작', a => 'Start ' + a + '-day free trial'), R('월 ' + n + '원 ›', a => '₩' + a + ' / month ›'), R('월 ' + n + '원', a => '₩' + a + ' / month'),
     R(n + '원', a => '₩' + a), R('한 달 ' + n + '원', a => '₩' + a + ' a month'), R('· 자동 결제', () => '· auto-renews'), R('처음 ' + n + '일은 무료예요\\.', a => 'The first ' + a + ' days are free.'), R('무료 체험 중이에요\\.', () => 'You are on the free trial.'),
@@ -482,6 +485,7 @@ const CONFIG = {
   milestones: [[5000, 1], [10000, 1], [20000, 5]],
   attendLeaves: 5, adLeaves: 1, adsPerDay: 10, missionScale: 1 / 3,   // 미션 보상은 표의 숫자에 이 값을 곱한다(최소 1)
   price: [5, 15, 40, 100],                // 일반, 희귀, 에픽, 전설
+  setBox: { cost: 15 },                   // 세트상자: 세트 조각만 나온다(가진 것은 안 나온다). 세트 조각과 세트 배경은 나뭇잎으로 직접 살 수 없다
   boxes: [
     { name: '새싹상자', sub: '일반 이상', cost: 3, min: 0, odds: [80, 17, 2.7, 0.3], cls: '' },
     { name: '일반상자', sub: '희귀 이상', cost: 10, min: 1, odds: [0, 85, 13.5, 1.5], cls: '' },
@@ -494,7 +498,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 37;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 38;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -562,6 +566,8 @@ const SLOTS = { p: [['hair', '헤어'], ['hat', '모자'], ['acc', '악세서리
 const REQ = { hair: 1, out: 1, bg: 1 };     // 벗을 수 없는 부위
 const DEF_EQ = { hair: 'h01', out: 'o00', dout: 'dv0', bg: 'bg0' };
 const FUR = [{ f: '#ffffff', g: '#e4e2f0' }, { f: '#ffe7bf', g: '#efc98f' }, { f: '#d5d8e6', g: '#aab0c6' }];
+const SETPIECE = new Set(SETS.flatMap(x => x.items)), setOnly = it => SETPIECE.has(it.id) || !!SETOF[it.id];   // 세트상자로만 모으는 것
+const pieceSet = id => SETS.find(x => x.items.includes(id));
 const priceOf = it => it.rar < 0 ? 0 : (it.price != null ? it.price : CONFIG.price[it.rar]);
 let ownRef = null, ownLen = -1, ownSet = new Set();
 const isOwned = it => { if (ownRef !== S.owned || ownLen !== S.owned.length) { ownRef = S.owned; ownLen = S.owned.length; ownSet = new Set(S.owned); } return it.rar < 0 || ownSet.has(it.id); };
@@ -662,7 +668,7 @@ const ALWAYS = [
   [mk('아이템 처음 사기', 'bought', 1, 5), mk('아이템 30개 모으기', 'items', 30, 20), mk('아이템 60개 모으기', 'items', 60, 40), mk('아이템 100개 모으기', 'items', 100, 100)],
   [mk('헤어 5개 모으기', 'hairs', 5, 10)], [mk('모자 10개 모으기', 'hats', 10, 15)], [mk('옷 10개 모으기', 'outs', 10, 15)],
   [mk('전설 아이템 1개 갖기', 'legend', 1, 10)],
-  [mk('배경 1개 사기', 'bgs', 1, 10), mk('배경 6개 모으기', 'bgs', 6, 40), mk('배경 14개 전부 모으기', 'bgs', 14, 80)],
+  [mk('배경 1개 열기', 'bgs', 1, 10), mk('배경 6개 모으기', 'bgs', 6, 40), mk('배경 14개 전부 모으기', 'bgs', 14, 80)],
   [mk('랜덤박스 처음 열기', 'boxes', 1, 5), mk('랜덤박스 10개 열기', 'boxes', 10, 15)],
   [mk('전설 상자 1개 열기', 'legBox', 1, 10)]
 ];
@@ -963,7 +969,7 @@ function pushWidget() { if (!NATIVE || !Health || !Health.setWidget) return; let
 /* 오늘의 상점: 날짜로 정해지는 6개 */
 function deals() {
   const k = dkey(); let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const pool = ITEMS.filter(i => i.who !== 'bg' && i.rar >= 0), out = []; kind = it => it.slot + '|' + (it.g || it.shape || it.id), seen = new Set();   // 같은 종류(색만 다른 마법사 모자 둘 같은 것)는 하루에 하나만
+  const pool = ITEMS.filter(i => i.who !== 'bg' && i.rar >= 0 && !SETPIECE.has(i.id)), out = []; kind = it => it.slot + '|' + (it.g || it.shape || it.id), seen = new Set();   // 같은 종류(색만 다른 마법사 모자 둘 같은 것)는 하루에 하나만
   for (let n = 0; out.length < CONFIG.dealCount && n < 2000; n++) { const it = pool[Math.floor(rnd() * pool.length)], kd = kind(it); if (n < 1500 ? seen.has(kd) : out.includes(it)) continue; seen.add(kd); out.push(it); } return out;
 }
 const dealPrice = it => Math.ceil(priceOf(it) * (1 - CONFIG.dealOff));
@@ -1059,7 +1065,8 @@ function wearLent(id) { const it = ITEM[id], slot = it.slot; if (!S.base) S.base
   if (!(slot in S.base) && (!cur || isOwned(ITEM[cur]))) S.base[slot] = cur || null; S.eq[slot] = id; }
 function unwearLent(slot) { const b = S.base && S.base[slot]; if (b && ITEM[b] && isOwned(ITEM[b])) S.eq[slot] = b; else if (DEF_EQ[slot] && REQ[slot]) S.eq[slot] = DEF_EQ[slot]; else delete S.eq[slot]; if (S.base) delete S.base[slot]; }
 function setLeft(x) { return x.items.filter(id => !isOwned(ITEM[id])); }
-function tryIds() {   // 미리보기 중에 돈을 내야 하는 것. 세트의 남은 아이템을 전부 골랐으면 그 배경은 덤으로 열리니 뺀다
+function tryIds() { return tryIds0().filter(id => !setOnly(ITEM[id])); }
+function tryIds0() {   // 미리보기 중에 돈을 내야 하는 것. 세트의 남은 아이템을 전부 골랐으면 그 배경은 덤으로 열리니 뺀다
   if (passOn()) { const ids = lentIds(), bg = ids.find(id => ITEM[id].who === 'bg'), x = bg && SETOF[bg]; return x && setLeft(x).every(id => ids.includes(id)) ? ids.filter(id => id !== bg) : ids; }
   const ids = Object.values(TRY), x = TRY.bg && SETOF[TRY.bg];
   return x && setLeft(x).every(id => ids.includes(id)) ? ids.filter(id => id !== TRY.bg) : ids; }
@@ -1075,7 +1082,7 @@ function checkSets() {   // 세트를 다 모았으면 배경을 준다
 function itemCard(it) {
   const own = isOwned(it), eq = S.eq[it.slot] === it.id, sel = TRY[it.slot] === it.id;
   return '<div class="it' + (eq && !TRY[it.slot] ? ' eq' : '') + (sel ? ' sel' : '') + '" role="button" tabindex="0" data-item="' + it.id + '" aria-label="' + it.name + '">' + (eq ? '<span class="chk">✓</span>' : '') + '<canvas width="24" height="24"></canvas>' +
-    (own ? '<span class="pr own">보유</span>' : '<span class="pr">' + LEAF + priceOf(it) + '</span>') + '<i class="rb" style="background:' + rarColor(it) + '"></i></div>';
+    (own ? '<span class="pr own">보유</span>' : setOnly(it) ? '<span class="pr setp">세트</span>' : '<span class="pr">' + LEAF + priceOf(it) + '</span>') + '<i class="rb" style="background:' + rarColor(it) + '"></i></div>';
 }
 function renderCloset() {
   const cost = tryCost(), el = $('s-closet'); let h = '';
@@ -1087,10 +1094,10 @@ function renderCloset() {
     const list = ITEMS.filter(i => i.who === 'bg'), sx = SETOF[TRY.bg || S.eq.bg];
     if (sx) { const left = setLeft(sx), has = isOwned(ITEM[sx.bg]);
       h += '<div class="setbox"><div class="pvline"><b>' + ITEM[sx.bg].name + ' 세트<small> ' + (4 - left.length) + ' / 4</small></b><button class="btn sm white" data-set="' + sx.bg + '">세트 입어보기</button></div><div class="grid">' + sx.items.map(id => itemCard(ITEM[id])).join('') + '</div>' +
-        '<p class="muted">' + (has ? '배경을 가지고 있어요.' : left.length ? '네 가지를 다 모으면 배경이 열려요. 배경만 바로 사면 ' + LEAF + ' ' + priceOf(ITEM[sx.bg]) : '') + '</p></div>'; }
+        '<p class="muted">' + (has ? '배경을 가지고 있어요.' : left.length ? '네 가지를 다 모으면 배경이 열려요. 조각은 상점의 세트상자에서 나와요.' : '') + '</p></div>'; }
     h += '<h3>배경<small>' + list.filter(isOwned).length + ' / ' + list.length + ' 보유</small></h3><div class="bgrid">' + list.map(it => { const own = isOwned(it), eq = S.eq.bg === it.id;
       return '<div class="bgc' + (eq && !TRY.bg ? ' eq' : '') + (TRY.bg === it.id ? ' sel' : '') + '" role="button" tabindex="0" data-item="' + it.id + '">' + (eq ? '<span class="chk">✓</span>' : '') + '<canvas width="120" height="74"></canvas><b>' + it.name + '</b>' +
-        (eq ? '<span class="muted">사용 중</span>' : own ? '<span class="muted">보유</span>' : '<span class="price">' + LEAF + priceOf(it) + '</span>' + (SETOF[it.id] ? '<span class="setn">세트 ' + (4 - setLeft(SETOF[it.id]).length) + '/4</span>' : '')) + '</div>'; }).join('') + '</div>';
+        (eq ? '<span class="muted">사용 중</span>' : own ? '<span class="muted">보유</span>' : SETOF[it.id] ? '<span class="setn">세트 ' + (4 - setLeft(SETOF[it.id]).length) + '/4</span>' : '<span class="price">' + LEAF + priceOf(it) + '</span>') + '</div>'; }).join('') + '</div>';
   } else {
     if (tab === 'd' && S.dogs.length > 1) h += '<h3>같이 걷는 개</h3><div class="dogs">' + S.dogs.map((x, i) => '<button class="bgc' + (S.dog === i ? ' eq' : '') + '" data-dog="' + i + '">' + (S.dog === i ? '<span class="chk">✓</span>' : '') + '<canvas width="24" height="24" data-fur="' + i + '" style="background:#eef7ff"></canvas><b>' + dogName(i) + '</b></button>').join('') + '</div>';
     const slots = SLOTS[tab]; if (!slots.some(([k]) => k === filt)) filt = slots[0][0];
@@ -1128,14 +1135,17 @@ function buyAll() {
   const lend = passOn(), ids = tryIds(), cost = tryCost(), bgTry = lend ? lentIds().find(id => ITEM[id].who === 'bg') : TRY.bg; if (!ids.length) return;
   modal('<h2>' + (lend ? '입고 있는 아이템을 전부 소장하시겠습니까?' : '미리보기의 아이템을 전부 구매하시겠습니까?') + '</h2><p>' + ids.map(id => ITEM[id].name).join(', ') + '</p><p class="price">' + LEAF + cost + '</p>', [['취소', null, 'white'], ['구매', () => {
     if (S.leaves < cost) { modal('<h2>나뭇잎이 모자라요</h2><p>' + LEAF + ' ' + (cost - S.leaves) + '장이 더 필요해요.</p>', [['닫기', null, 'white'], ['상점 가기', () => go('shop')]]); return; }
-    S.leaves -= cost; ids.forEach(id => { S.owned.push(id); S.eq[ITEM[id].slot] = id; if (ITEM[id].who === 'p') day().ch++; }); S.bought += ids.length; TRY = {}; if (S.base) ids.forEach(id => delete S.base[ITEM[id].slot]); if (bgTry && !ids.includes(bgTry) && !isOwned(ITEM[bgTry])) { S.owned.push(bgTry); S.eq.bg = bgTry; toast('세트 완성! ' + ITEM[bgTry].name + ' 배경이 열렸어요'); setTimeout(() => fireworks(innerWidth / 2, innerHeight / 2), 100); } save(); toast('구매했어요. 바로 입혔어요!'); refresh();
+    S.leaves -= cost; ids.forEach(id => { S.owned.push(id); S.eq[ITEM[id].slot] = id; if (ITEM[id].who === 'p') day().ch++; }); S.bought += ids.length; TRY = {}; if (S.base) ids.forEach(id => delete S.base[ITEM[id].slot]); save(); toast('구매했어요. 바로 입혔어요!'); refresh();
   }]]);
 }
 
 /* ===== 상점 ===== */
-function boxPool(min) { return ITEMS.filter(i => i.who !== 'bg' && i.rar >= min && !isOwned(i)); }
+function boxPool(min) { return ITEMS.filter(i => i.who !== 'bg' && i.rar >= min && !isOwned(i) && !SETPIECE.has(i.id)); }
+function setPool() { return [...SETPIECE].map(id => ITEM[id]).filter(i => !isOwned(i)); }
 function renderShop() {
   const d = day(); let h = '<div class="top"><h1>상점</h1>' + pillHTML() + '</div>';
+  { const left = setPool().length, tot = SETPIECE.size;
+    h += '<h3>세트상자<small>세트 조각 ' + (tot - left) + ' / ' + tot + '</small></h3><button class="setbx" data-act="setbox"' + (left ? '' : ' disabled') + '><img src="' + ART.box[2] + '" alt=""><span><b>세트상자</b><small>' + (left ? '아직 없는 세트 조각이 하나 나와요' : '세트 조각을 다 모았어요') + '</small></span><span class="btn sm">' + LEAF + CONFIG.setBox.cost + '</span></button>'; }
   h += '<h3>랜덤박스<button data-act="odds">확률 보기</button></h3><div class="row4">' + CONFIG.boxes.map((b, i) => '<button class="bx ' + b.cls + '" data-box="' + i + '"' + (boxPool(b.min).length ? '' : ' disabled') + '><img src="' + ART.box[i] + '" alt=""><b>' + b.name + '</b><small>' + (boxPool(b.min).length ? b.sub : '다 모았어요') + '</small><span class="btn sm">' + LEAF + b.cost + '</span></button>').join('') + '</div>';
   h += '<h3>오늘의 상점<small>' + Math.round(CONFIG.dealOff * 100) + '% 할인 · 자정에 바뀌어요</small></h3><div class="deal">' + deals().map(it => '<button class="it" data-deal="' + it.id + '"' + (isOwned(it) ? ' disabled' : '') + '><canvas width="24" height="24"></canvas>' + (isOwned(it) ? '<span class="pr own">보유</span>' : '<span class="pr">' + LEAF + dealPrice(it) + ' <s>' + priceOf(it) + '</s></span>') + '<i class="rb" style="background:' + rarColor(it) + '"></i></button>').join('') + '</div>';
   { const on = passOn(), trial = !S.passTrialUsed;   // 자유이용권은 광고 보기 왼쪽 칸
@@ -1145,9 +1155,21 @@ function renderShop() {
   $('s-shop').innerHTML = h;
   $('s-shop').querySelectorAll('[data-deal]').forEach(b => thumb(b.querySelector('canvas'), ITEM[b.dataset.deal]));
 }
+function openSetBox(sure) {   // 세트 조각만 나오는 상자. 어느 세트의 조각이 나올지는 모른다
+  const pool = setPool(), cost = CONFIG.setBox.cost; if (!pool.length) return;
+  if (S.leaves < cost) { toast('나뭇잎이 ' + (cost - S.leaves) + '장 모자라요'); return; }
+  if (!sure) { modal('<img class="setimg" src="' + ART.box[2] + '" alt="" style="width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto 6px"><h2>세트상자를 여시겠습니까?</h2><p>아직 없는 세트 조각이 하나 나와요.<br>나뭇잎 ' + cost + '장을 써요.</p>',
+      [['취소', null, 'white'], ['열기', () => openSetBox(true)]], m => { const bs = m.querySelectorAll('.rowb .btn'); bs[bs.length - 1].innerHTML = LEAF + cost; }); return; }
+  const it = pool[Math.floor(Math.random() * pool.length)], x = pieceSet(it.id);
+  S.leaves -= cost; S.boxes++; S.owned.push(it.id); save(); renderTop();
+  modal('<h2>세트상자</h2><img class="shake setimg" src="' + ART.box[2] + '" alt="" style="width:96px;image-rendering:pixelated;margin:14px auto;display:block"><p>두근두근…</p>', []);
+  setTimeout(() => fireworks(innerWidth / 2, innerHeight / 2), 800);
+  setTimeout(() => modal('<h2>' + it.name + '</h2><canvas width="24" height="24"></canvas><p><span class="rar" style="background:#4aa8d8">세트</span></p><p class="muted">' + ITEM[x.bg].name + ' 세트 ' + (4 - setLeft(x).length) + ' / 4</p>',
+    [['확인', refresh, 'white'], ['바로 입히기', () => { S.eq[it.slot] = it.id; if (it.who === 'p') day().ch++; save(); refresh(); }]], m => thumb(m.querySelector('canvas'), it)), 900);
+}
 function showOdds() {
   let t = '<h2>랜덤박스 확률</h2><table><tr><th>상자</th>' + RAR.map(r => '<th>' + r.k + '</th>').join('') + '</tr>' + CONFIG.boxes.map(b => '<tr><td>' + b.name + '</td>' + b.odds.map(o => '<td>' + (o ? o + '%' : '-') + '</td>').join('') + '</tr>').join('') + '</table>';
-  modal(t + '<p class="muted" style="font-size:12px">이미 가진 아이템은 나오지 않아요. 한 등급을 다 모으면 그 위 등급이 나와요.</p>');
+  modal(t + '<p class="muted" style="font-size:12px">이미 가진 아이템은 나오지 않아요. 한 등급을 다 모으면 그 위 등급이 나와요.<br>세트 조각은 세트상자에서만 나와요. 아직 없는 조각 가운데 하나가 같은 확률로 나와요.</p>');
 }
 function openBox(bi, sure) {
   const b = CONFIG.boxes[bi], pool = boxPool(b.min); if (!pool.length) return;
@@ -1406,7 +1428,7 @@ $('main').addEventListener('click', e => {
     setTimeout(() => { claim(code); const nr = $('s-mission').querySelector('[data-row="' + code + '"]'); if (nr) nr.classList.add('rise'); }, 330); }
   else if (d.mtab) { mTab = d.mtab; renderMission(); }
   else if (d.dev) devAct(d.dev);
-  else if (d.act === 'shop') go('shop'); else if (d.act === 'buyall') buyAll(); else if (d.act === 'tryreset') { TRY = {}; picked = null; if (passOn()) { lentIds().forEach(id => unwearLent(ITEM[id].slot)); save(); } renderCloset(); renderAlert(); } else if (d.act === 'passinfo') passInfo(); else if (d.act === 'odds') showOdds(); else if (d.act === 'more') { shown += 100; renderCloset(); } else if (d.act === 'attend') attend(); else if (d.act === 'ad') watchAd();
+  else if (d.act === 'shop') go('shop'); else if (d.act === 'buyall') buyAll(); else if (d.act === 'tryreset') { TRY = {}; picked = null; if (passOn()) { lentIds().forEach(id => unwearLent(ITEM[id].slot)); save(); } renderCloset(); renderAlert(); } else if (d.act === 'passinfo') passInfo(); else if (d.act === 'odds') showOdds(); else if (d.act === 'setbox') openSetBox(); else if (d.act === 'more') { shown += 100; renderCloset(); } else if (d.act === 'attend') attend(); else if (d.act === 'ad') watchAd();
 });
 
 /* ===== 시작 ===== */

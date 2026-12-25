@@ -494,7 +494,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 36;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 37;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -1202,10 +1202,12 @@ function row(name, v, g, r, state, attr, sub) {   // state: 'go' 받기, 'ing' �
   return '<div class="mi"' + (attr ? ' ' + attr.replace('data-claim', 'data-row') : '') + '><div class="g"><b>' + name + '</b><div class="mini"><i style="width:' + pct + '%"></i></div><small>' + (sub || fmt(Math.min(v, g)) + ' / ' + fmt(g)) + '</small></div><span class="rw">' + LEAF + r + '</span>' +
     (state === 'go' ? '<button class="btn sm" ' + attr + '>받기</button>' : state === 'done' ? '<span class="st"><span class="done">✓</span></span>' : '<span class="st">진행 중</span>') + '</div>';
 }
+/* 한 묶음 안에서 받을 수 있는 것을 맨 위로, 다 끝낸 줄(완료 ✓)을 맨 아래로 보낸다. 나머지는 원래 순서 그대로 */
+const rowRank = h => (h.includes('>받기</button>') ? 0 : h.includes('class="done"') ? 2 : 1), sortRows = L => L.filter(Boolean).map((h, i) => [rowRank(h), i, h]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).join('');
 function chainRows(cat, m) {
-  return CHAINS[cat].map((ch, li) => { const idx = S.chain[chainKey(cat, li)] || 0, x = ch.list[idx];
+  return sortRows(CHAINS[cat].map((ch, li) => { const idx = S.chain[chainKey(cat, li)] || 0, x = ch.list[idx];
     if (!x) return '<div class="mi" data-row="c|' + cat + '|' + li + '"><div class="g"><b>' + ch.line + ' 미션 완료</b><small>' + ch.list.length + '단계를 모두 깼어요</small></div><span class="st"><span class="done">✓</span></span></div>';
-    return row(x.n, m[x.m], x.g, x.r, m[x.m] >= x.g ? 'go' : 'ing', 'data-claim="c|' + cat + '|' + li + '"', (idx + 1) + '/' + ch.list.length + '단계 · ' + fmt(Math.min(m[x.m], x.g)) + ' / ' + fmt(x.g)); }).join('');
+    return row(x.n, m[x.m], x.g, x.r, m[x.m] >= x.g ? 'go' : 'ing', 'data-claim="c|' + cat + '|' + li + '"', (idx + 1) + '/' + ch.list.length + '단계 · ' + fmt(Math.min(m[x.m], x.g)) + ' / ' + fmt(x.g)); }));
 }
 const spKey = s => s.id + '@' + (s.once ? 'once' : yr());
 function claimables(m) {
@@ -1228,11 +1230,11 @@ function renderMission() {
       if (act) { const def = SUR[act.i], [v, g] = surProg(act); h += row(def.n, v, g, def.r, 'ing', '', def.k === 'ps' && act.ph === 0 ? '먼저 모르는개를 쓰다듬어 주세요' : null); }
       h += '</div>'; }
     const sp = SPECIAL.filter(s => s.on() && !S.claimed[spKey(s)]);
-    if (sp.length) h += '<h3>특별<small>기간 한정</small></h3><div class="card mcard">' + sp.map(s => { const [v, g] = s.p(); return row(s.n, v, g, s.r, v >= g ? 'go' : 'ing', 'data-claim="x|' + s.id + '"'); }).join('') + '</div>';
+    if (sp.length) h += '<h3>특별<small>기간 한정</small></h3><div class="card mcard">' + sortRows(sp.map(s => { const [v, g] = s.p(); return row(s.n, v, g, s.r, v >= g ? 'go' : 'ing', 'data-claim="x|' + s.id + '"'); })) + '</div>';
     h += '<h3>일일<small>자정에 새로 시작</small></h3><div class="card mcard">' + chainRows('daily', m) + '</div>';
     h += '<h3>주간<small>월요일에 새로 시작</small></h3><div class="card mcard">' + chainRows('weekly', m) + '</div>';
     h += '<h3>월간<small>매달 1일에 새로 시작</small></h3><div class="card mcard">' + chainRows('monthly', m) + '</div>';
-    const al = ALWAYS.map((list, gi) => { const x = list[S.chain['a:' + gi] || 0]; return x ? row(x.n, m[x.m], x.g, x.r, m[x.m] >= x.g ? 'go' : 'ing', 'data-claim="a|' + gi + '"') : ''; }).join('');
+    const al = sortRows(ALWAYS.map((list, gi) => { const x = list[S.chain['a:' + gi] || 0]; return x ? row(x.n, m[x.m], x.g, x.r, m[x.m] >= x.g ? 'go' : 'ing', 'data-claim="a|' + gi + '"') : ''; }));
     h += '<h3>상시<small>한 번만 받아요</small></h3><div class="card mcard">' + (al || '<div class="mi"><div class="g"><b>상시 미션을 모두 깼어요</b></div></div>') + '</div>';
   }
   $('s-mission').innerHTML = h;

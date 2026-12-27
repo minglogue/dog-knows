@@ -73,10 +73,10 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .trow b{font-size:20px;letter-spacing:1px}
 .bar{position:relative;height:18px;border:3px solid var(--ink);border-radius:999px;background:var(--card);margin:44px 12px 10px}
 .bar>i{display:block;height:100%;width:0;background:var(--leaf);border-radius:999px 0 0 999px;transition:width .4s;max-width:100%}
-.ms{position:absolute;top:-33px;transform:translateX(-50%)}
+.ms{position:absolute;top:-33px;transform:translateX(-50%);border:0;background:none;padding:0;font:inherit;color:var(--ink)}.ms.rdy .dot{background:var(--yellow);animation:bob 1.1s ease-in-out infinite}.ms.rdy .dot .leaf{opacity:1}.ms.on .dot{font-weight:700;font-size:13px;color:#3f9a3a}
 .ms .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:var(--card);display:flex;align-items:center;justify-content:center}
 .ms .dot .leaf{opacity:.35}
-.ms.on .dot{background:var(--yellow)}.ms.on .dot .leaf{opacity:1}
+.ms.on .dot{background:#e4f5dd}.ms.on .dot .leaf{opacity:1}
 .ms em{font-style:normal;font-weight:700;font-size:10px;position:absolute;right:-12px;top:-7px;background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:0 4px;line-height:1.3}
 .barlab{display:flex;justify-content:space-between;margin:0 12px;font-size:12px;color:var(--mute)}
 .health{background:var(--cream);display:flex;align-items:center;gap:12px;font-size:13px}
@@ -351,6 +351,7 @@ const I18N = (() => {
   function itemName(s) { const ps = s.split(' · ').map(part); return ps.every(Boolean) ? ps.join(' · ') : null; }
 
   const EX = {
+    '나뭇잎 받기': 'Claim leaves',
     '뽑기': 'Box only', '내일 또 열어요': 'Come back tomorrow', '전설상자는 하루에 한 번만 열 수 있어요': 'The Legend Box opens once a day',
     '랜덤 코디': 'Random look', '나뭇잎 줍기': 'Pick up leaf', '덮어쓰기': 'Overwrite', '입기': 'Wear', '가지고 있지 않은 옷은 빼고 입었어요': "Skipped the items you don't own", '길 나뭇잎 +1': 'Path leaf +1',
     // 화면 이름, 버튼
@@ -452,6 +453,8 @@ const I18N = (() => {
   const n = '([\\d,]+)';
   const R = (re, fn) => [new RegExp('^' + re + '$'), fn];
   const RULES = [
+    R('(\\d+)월 (\\d+)일 ' + n + '보 달성! 나뭇잎 \\+' + n, (m, d, a, b) => MON[+m] + ' ' + d + ': ' + a + ' steps! +' + b + (b === '1' ? ' leaf' : ' leaves')),
+    R(n + '보 달성! 나뭇잎을 눌러서 받아요', a => a + ' steps! Tap the leaf to claim'), R('어제 안 받은 걸음 나뭇잎 \\+' + n, a => 'Unclaimed step leaves +' + a),
     R(n + ' 전부 구매', a => a + ' Buy all'), R(n + ' 소장', a => a + ' Keep'), R('내 코디 ' + n, a => 'My look ' + a), R('내 코디 ' + n + '에 저장했어요', a => 'Saved to My look ' + a), R('내 코디 ' + n + '번으로 갈아입었어요', a => 'Changed into My look ' + a),
     R(n + '보 걷기', a => 'Walk ' + a + ' steps'), R('이번 주 ' + n + '보', a => a + ' steps this week'), R('이번 달 ' + n + '보', a => a + ' steps this month'), R('누적 ' + n + '보', a => a + ' steps in total'), R('하루 ' + n + '보', a => a + ' steps in a day'),
     R(n + '보 넘긴 날 ' + n + '일', (a, b) => b + ' days over ' + a + ' steps'), R(n + '보 넘긴 날', a => 'Days over ' + a + ' steps'), R(n + '일 연속 ' + n + '보', (a, b) => b + ' steps, ' + a + ' days in a row'), R('출석 ' + n + '일', a => 'Check in ' + a + ' days'),
@@ -536,7 +539,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 66;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 67;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -962,9 +965,18 @@ const bgKey = id => (ITEM[id] && ITEM[id].key) || tod();
 
 /* ===== 걸음 ===== */
 function paid(k) { return S.msPaid[k] || (S.msPaid[k] = []); }
+function claimMs(ms) { const m = CONFIG.milestones.find(x => x[0] === ms), k = dkey(); if (!m || todaySteps() < ms || paid(k).includes(ms)) return; paid(k).push(ms); buzz('medium'); giveLeaves(m[1]); renderHome(); }
+function settleMs() {   // 어제까지 안 누르고 넘어간 걸음 보상은 날짜가 바뀌면 넣어 준다 (걸은 만큼은 잃지 않게)
+  const t = dkey(); if (S.msDay === t) return; S.msDay = t; let sum = 0;
+  for (let i = 1; i <= 7; i++) { const k = dkey(addDays(new Date(), -i)), st = S.steps[k] || 0; CONFIG.milestones.forEach(([ms, leaf]) => { if (st >= ms && !paid(k).includes(ms)) { paid(k).push(ms); sum += leaf; } }); }
+  if (sum) { S.leaves += sum; toast('어제 안 받은 걸음 나뭇잎 +' + sum); renderTop(); } save();
+}
 function addSteps(n, k) {
   k = k || dkey(); const isToday = k === dkey(), after = (S.steps[k] || 0) + n; S.steps[k] = after;
-  CONFIG.milestones.forEach(([ms, leaf]) => { if (after >= ms && !paid(k).includes(ms)) { paid(k).push(ms); giveLeaves(leaf, (isToday ? '' : Number(k.slice(5, 7)) + '월 ' + Number(k.slice(8)) + '일 ') + fmt(ms) + '보 달성! 나뭇잎 +' + leaf); } });
+  /* 오늘 걸음 보상은 진행 바의 나뭇잎을 직접 눌러야 들어온다. 지난 날짜 걸음이 뒤늦게 들어온 것은 바로 준다 */
+  CONFIG.milestones.forEach(([ms, leaf]) => { if (after < ms || paid(k).includes(ms)) return;
+    if (!isToday) { paid(k).push(ms); giveLeaves(leaf, Number(k.slice(5, 7)) + '월 ' + Number(k.slice(8)) + '일 ' + fmt(ms) + '보 달성! 나뭇잎 +' + leaf); }
+    else if (after - n < ms) toast(fmt(ms) + '보 달성! 나뭇잎을 눌러서 받아요'); });
   const dog = S.dogs[S.dog]; dog.steps = (dog.steps || 0) + n; dog.rem += n; const gain = Math.floor(dog.rem / CONFIG.stepsPerLove); dog.rem -= gain * CONFIG.stepsPerLove; dog.love += gain;
   if (isToday && new Date().getHours() < 7 && after >= 2000) day().early = 1;
   checkReveal(); surTick(); save(); refresh();
@@ -1104,7 +1116,9 @@ function renderHome() {
   $('stepBig').textContent = fmt(steps);
   const max = steps >= 10000 ? 20000 : 10000, marks = max === 10000 ? [5000, 10000] : [5000, 10000, 20000];
   $('stepBar').style.width = Math.min(100, steps / max * 100) + '%';
-  $('marks').innerHTML = marks.map(ms => '<span class="ms' + (pd.includes(ms) ? ' on' : '') + '" style="left:' + (ms / max * 100) + '%"><span class="dot">' + LEAF + '</span>' + (ms === 20000 ? '<em>+5</em>' : '') + '</span>').join('');
+  settleMs();
+  $('marks').innerHTML = marks.map(ms => { const got = pd.includes(ms), rdy = !got && steps >= ms;   // 받음(✓) / 눌러서 받기(노랗게 통통) / 아직(흐리게)
+    return '<button class="ms' + (got ? ' on' : rdy ? ' rdy' : '') + '"' + (rdy ? ' data-ms="' + ms + '" aria-label="나뭇잎 받기"' : ' disabled') + ' style="left:' + (ms / max * 100) + '%"><span class="dot">' + (got ? '✓' : LEAF) + '</span>' + (ms === 20000 && !got ? '<em>+5</em>' : '') + '</button>'; }).join('');
   $('barLab').innerHTML = '<span>0</span><span>' + fmt(max / 2) + '</span><span>' + fmt(max) + '</span>';
   $('dogName').textContent = dogName(S.dog);
   if (dog.known) { $('loveBar').style.width = (dog.love % 100) + '%'; $('loveText').textContent = '친밀도 ' + fmt(dog.love); }
@@ -1677,7 +1691,7 @@ function go(name) {
 }
 function refresh() { passTick(); checkBadges(); renderTop(); renderAlert(); if (cur !== 'home') renderHome(); RENDER[cur](); if (artReady && !$('overlay').classList.contains('on')) checkSets(); if (artReady && !$('overlay').classList.contains('on')) checkStory(); if (artReady && !$('overlay').classList.contains('on')) checkFind(); }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.go));
-$('loveRow').onclick = () => storyBook(); $('face').parentNode.onclick = () => storyBook();   /* 말풍선 옆 얼굴을 눌러도 이야기가 열린다 */ $('snackBtn').onclick = e => { e.stopPropagation(); snackMenu(); }; $('leafPill').onclick = () => go('shop'); $('petTag').onclick = petDog; document.querySelectorAll('.qb').forEach(b => b.onclick = qTap); document.querySelectorAll('.lf').forEach((b, i) => b.onclick = () => dropTap(i)); $('surChip').onclick = () => go('mission');
+$('loveRow').onclick = () => storyBook(); $('face').parentNode.onclick = () => storyBook();   /* 말풍선 옆 얼굴을 눌러도 이야기가 열린다 */ $('snackBtn').onclick = e => { e.stopPropagation(); snackMenu(); }; $('leafPill').onclick = () => go('shop'); $('petTag').onclick = petDog; $('marks').onclick = e => { const t = e.target.closest('[data-ms]'); if (t) claimMs(+t.dataset.ms); }; document.querySelectorAll('.qb').forEach(b => b.onclick = qTap); document.querySelectorAll('.lf').forEach((b, i) => b.onclick = () => dropTap(i)); $('surChip').onclick = () => go('mission');
 $('scene').onclick = e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 120, y = (e.clientY - r.top) / r.height * 104; if (x > 24 && x < 58 && y > 70 && y < 100) tapDog(e.clientX, e.clientY); else if (x > 62 && x < 88 && y > 62 && y < 100) tapKid(e.clientX, e.clientY); };
 $('menuBtn').onclick = menu; $('todayLabel').onclick = devTap; $('healthBtn').onclick = () => syncHealth(true);
 $('main').addEventListener('click', e => {

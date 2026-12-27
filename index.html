@@ -525,7 +525,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 55;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 56;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -1036,7 +1036,7 @@ function dogBook() {   // 만난 개들: 무리별로. 아직 못 만난 자리�
     h += '<h3 class="pkh">' + PACKS[pk] + '<small>' + ids.filter(i => S.dogs[i] && S.dogs[i].known).length + ' / ' + ids.length + '</small></h3><div class="dgrid">' + ids.map(i => { const d = S.dogs[i];
       return '<button class="dgc' + (S.dog === i ? ' eq' : '') + (d ? '' : ' no') + '"' + (d ? ' data-di="' + i + '"' : ' disabled') + '><canvas width="24" height="24"' + (d ? ' data-fur="' + i + '"' : '') + '></canvas><b>' + (d && d.known ? DOGS[i].name : '???') + '</b>' + (d && d.known ? '<small>' + storyOpen(i) + ' / ' + STORY_AT.length + '</small>' : '') + '</button>'; }).join('') + '</div>'; });
   const met = S.dogs.length, known = S.dogs.filter(x => x.known).length;
-  modal('<h2>만난 개들</h2><p class="muted">만난 개 ' + met + ' · 이름을 아는 개 ' + known + '</p>' + h + '<p class="muted">개를 누르면 그 개와 같이 걸어요.</p>', [['닫기', null, 'white'], ['산책 도감', findBook]], m => { m.querySelectorAll('canvas[data-fur]').forEach(cv => dogThumb(cv, dogLook({}, +cv.dataset.fur)));
+  modal('<h2>만난 개들</h2><p class="muted">만난 개 ' + met + ' · 이름을 아는 개 ' + known + '</p>' + h + '<p class="muted">개를 누르면 그 개와 같이 걸어요.</p>', [['닫기', null]], m => { m.querySelectorAll('canvas[data-fur]').forEach(cv => dogThumb(cv, dogLook({}, +cv.dataset.fur)));
     m.querySelectorAll('[data-di]').forEach(b => b.onclick = () => { S.dog = +b.dataset.di; save(); $('overlay').classList.remove('on'); refresh(); storyBook(); }); });
 }
 
@@ -1051,9 +1051,7 @@ function checkFind() { if (cur !== 'home' || findAvail() <= 0) return; const f =
   if (dup) S.leaves += CONFIG.findDup; save(); buzz('light');
   modal('<h2>뭔가 물어왔어요</h2><canvas class="fic" width="11" height="11"></canvas><p><b>' + f.name + '</b> <small class="muted">' + FIND_R[f.r] + '</small></p><p class="muted">' + (dup ? '이미 있는 물건이라 나뭇잎 ' + CONFIG.findDup + '장으로 바꿨어요.' : '새로 찾은 물건이에요.') + '</p>',
     [['확인', () => refresh(), 'white'], ['도감 보기', findBook]], m => findIcon(m.querySelector('canvas'), f, true)); }
-function findBook() { const got = S.finds || {}, n = FINDS.filter(f => got[f.id]).length;
-  modal('<h2>산책 도감</h2><p class="muted">모은 물건 ' + n + ' / ' + FINDS.length + '</p><div class="fgrid">' + FINDS.map((f, i) => '<div class="fgc' + (got[f.id] ? '' : ' no') + '"><canvas data-fi="' + i + '" width="11" height="11"></canvas><b>' + (got[f.id] ? f.name : '???') + '</b>' + (got[f.id] ? '<small>' + FIND_R[f.r] + (got[f.id] > 1 ? ' ×' + got[f.id] : '') + '</small>' : '') + '</div>').join('') + '</div><p class="muted">5,000보를 걸을 때마다 개가 물건을 하나 물어와요. 하루 두 번까지.</p>',
-    [['닫기', null, 'white'], ['만난 개들', dogBook]], m => m.querySelectorAll('canvas[data-fi]').forEach(cv => { const f = FINDS[+cv.dataset.fi]; findIcon(cv, f, !!got[f.id]); })); }
+/* 산책 도감은 미션 화면의 세 번째 탭(뱃지 옆)에서 보여 준다: renderMission */
 
 /* ===== 간식: 나뭇잎으로 사서 준다. 친밀도가 오르고, 그 개가 좋아하는 간식이면 두 배. 하루 세 번까지 ===== */
 const SNACKS = [
@@ -1449,8 +1447,10 @@ function claimables(m) {
 }
 function renderAlert() { document.querySelector('[data-go="mission"]').classList.toggle('alert', claimables() > 0 || (S.badgeNew || []).length > 0); }
 function renderMission() {
-  const m = metrics(); let h = '<div class="top"><h1>미션</h1>' + pillHTML() + '</div><div class="seg"><button data-mtab="m"' + (mTab === 'm' ? ' class="on"' : '') + '>미션</button><button data-mtab="b"' + (mTab === 'b' ? ' class="on"' : '') + '>뱃지' + ((S.badgeNew || []).length && mTab !== 'b' ? '<i class="ndot"></i>' : '') + '</button></div>';
-  if (mTab === 'b') {
+  const m = metrics(); let h = '<div class="top"><h1>미션</h1>' + pillHTML() + '</div><div class="seg"><button data-mtab="m"' + (mTab === 'm' ? ' class="on"' : '') + '>미션</button><button data-mtab="b"' + (mTab === 'b' ? ' class="on"' : '') + '>뱃지' + ((S.badgeNew || []).length && mTab !== 'b' ? '<i class="ndot"></i>' : '') + '</button><button data-mtab="f"' + (mTab === 'f' ? ' class="on"' : '') + '>산책 도감</button></div>';
+  if (mTab === 'f') { const got = S.finds || {};
+    h += '<h3>산책 도감<small>모은 물건 ' + FINDS.filter(f => got[f.id]).length + ' / ' + FINDS.length + '</small></h3><div class="fgrid" style="text-align:center">' + FINDS.map((f, i) => '<div class="fgc' + (got[f.id] ? '' : ' no') + '"><canvas data-fi="' + i + '" width="11" height="11"></canvas><b>' + (got[f.id] ? f.name : '???') + '</b>' + (got[f.id] ? '<small>' + FIND_R[f.r] + (got[f.id] > 1 ? ' ×' + got[f.id] : '') + '</small>' : '') + '</div>').join('') + '</div><p class="muted">5,000보를 걸을 때마다 개가 물건을 하나 물어와요. 하루 두 번까지.</p>';
+  } else if (mTab === 'b') {
     h += '<h3>뱃지<small>' + S.badges.length + ' / ' + BADGES.length + '</small></h3><div class="bdgrid">' + BADGES.map(b => { const on = S.badges.includes(b.id); return '<div class="bd' + (on ? '' : ' no') + ((S.badgeNew || []).includes(b.id) ? ' new' : '') + '"><div class="md"><canvas width="11" height="11" data-badge="' + b.id + '"></canvas></div><b>' + b.name + '</b><small>' + b.desc + '</small></div>'; }).join('') + '</div>';
     if ((S.badgeNew || []).length) { S.badgeNew = []; save(); setTimeout(renderAlert, 0); }   // 한 번 보여 주면 점을 지운다
   } else {
@@ -1468,6 +1468,7 @@ function renderMission() {
     h += '<h3>상시<small>한 번만 받아요</small></h3><div class="card mcard">' + (al || '<div class="mi"><div class="g"><b>상시 미션을 모두 깼어요</b></div></div>') + '</div>';
   }
   $('s-mission').innerHTML = h;
+  $('s-mission').querySelectorAll('canvas[data-fi]').forEach(cv => { const f = FINDS[+cv.dataset.fi]; findIcon(cv, f, !!(S.finds || {})[f.id]); });
   $('s-mission').querySelectorAll('canvas[data-badge]').forEach(cv => { const b = BADGES.find(x => x.id === cv.dataset.badge); badgeIcon(cv, b, S.badges.includes(b.id)); });
 }
 function claim(code) { buzz('medium');

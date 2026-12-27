@@ -42,6 +42,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .seg{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card);box-shadow:0 3px 0 var(--ink)}
 .seg button{flex:1;text-align:center;padding:9px 2px;white-space:nowrap;font-weight:700;background:none;border:0}
 .seg .on{background:var(--yellow)}
+.seg4 .ndot{right:1px;top:3px;width:10px;height:10px}.seg4 button{flex:1 1 auto;font-size:min(1em,3.4vw);padding-left:5px;padding-right:5px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips button{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;background:var(--card);font-size:13px}
 .chips .on{background:var(--ink);color:#fff}
@@ -525,7 +526,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 59;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 60;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -1445,7 +1446,7 @@ function claimables(m) {
 }
 function renderAlert() { document.querySelector('[data-go="mission"]').classList.toggle('alert', claimables() > 0 || (S.badgeNew || []).length > 0); }
 function renderMission() {
-  const m = metrics(); let h = '<div class="top"><h1>미션</h1>' + pillHTML() + '</div><div class="seg"><button data-mtab="m"' + (mTab === 'm' ? ' class="on"' : '') + '>미션</button><button data-mtab="b"' + (mTab === 'b' ? ' class="on"' : '') + '>뱃지' + ((S.badgeNew || []).length && mTab !== 'b' ? '<i class="ndot"></i>' : '') + '</button><button data-mtab="f"' + (mTab === 'f' ? ' class="on"' : '') + '>산책 도감</button><button data-mtab="d"' + (mTab === 'd' ? ' class="on"' : '') + '>만난 개들</button></div>';
+  const m = metrics(); let h = '<div class="top"><h1>미션</h1>' + pillHTML() + '</div><div class="seg seg4"><button data-mtab="m"' + (mTab === 'm' ? ' class="on"' : '') + '>미션</button><button data-mtab="b"' + (mTab === 'b' ? ' class="on"' : '') + '>뱃지' + ((S.badgeNew || []).length && mTab !== 'b' ? '<i class="ndot"></i>' : '') + '</button><button data-mtab="f"' + (mTab === 'f' ? ' class="on"' : '') + '>산책 도감</button><button data-mtab="d"' + (mTab === 'd' ? ' class="on"' : '') + '>만난 개들</button></div>';
   if (mTab === 'd') h += dogBookHTML();
   else if (mTab === 'f') { const got = S.finds || {};
     h += '<h3>산책 도감<small>모은 물건 ' + FINDS.filter(f => got[f.id]).length + ' / ' + FINDS.length + '</small></h3><div class="fgrid" style="text-align:center">' + FINDS.map((f, i) => '<div class="fgc' + (got[f.id] ? '' : ' no') + '"><canvas data-fi="' + i + '" width="11" height="11"></canvas><b>' + (got[f.id] ? f.name : '???') + '</b>' + (got[f.id] ? '<small>' + FIND_R[f.r] + (got[f.id] > 1 ? ' ×' + got[f.id] : '') + '</small>' : '') + '</div>').join('') + '</div><p class="muted">5,000보를 걸을 때마다 개가 물건을 하나 물어와요. 하루 두 번까지.</p>';

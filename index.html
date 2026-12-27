@@ -270,6 +270,10 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .fgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.fgc{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:4px 1px 3px;min-width:0}.fgc.no{border-style:dashed;opacity:.55}
 .fgc b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fgc small{display:block;font-size:9px;color:var(--mute)}
 #modal .fgc canvas{width:33px;height:33px;margin:0 auto;border:0;border-radius:6px;background:#eef7ff;display:block;image-rendering:pixelated;animation:none}#s-mission .fgc canvas{width:44px;height:44px;margin:2px auto 3px;border:0;border-radius:8px;background:#eef7ff;display:block;image-rendering:pixelated;animation:none}#s-mission .fgc{padding:6px 1px 5px}#s-mission .fgc b{font-size:11px}#modal canvas.fic{width:110px;height:110px;image-rendering:pixelated}
+.lf{position:absolute;width:34px;height:34px;border:0;background:none;padding:6px;display:none;animation:bob 1.3s ease-in-out infinite;z-index:1}.lf.on{display:block}.lf svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 0 rgba(61,53,80,.25))}
+.lf1{left:3%;top:78%}.lf2{left:46%;top:81%;animation-delay:-.4s}.lf3{left:87%;top:78%;animation-delay:-.8s}
+.pvdice{position:absolute;left:8px;top:8px;width:30px;height:30px;border:2px solid var(--ink);border-radius:9px;background:#fff;padding:0;box-shadow:0 2px 0 var(--ink);display:flex;align-items:center;justify-content:center}.pvdice svg{width:16px;height:16px}.pvdice~.pvpass{left:46px}
+.pvfits{position:absolute;left:8px;bottom:8px;display:flex;gap:5px}.pvfits button{width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:700;padding:0;box-shadow:0 2px 0 var(--ink);line-height:1}.pvfits button.on{background:var(--yellow)}.pvfits button.empty{border-style:dashed;box-shadow:none;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -286,6 +290,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
           <button class="pill" id="leafPill" aria-label="나뭇잎, 상점으로"><svg class="leaf"><use href="#leaf"/></svg><span id="leafCount">0</span><span class="plus">+</span></button>
           <div class="think" id="think" aria-hidden="true"></div>
           <button class="qb q1" aria-label="물음표 공">?</button><button class="qb q2" aria-label="물음표 공">?</button><button class="qb q3" aria-label="물음표 공">?</button>
+          <button class="lf lf1" aria-label="나뭇잎 줍기"><svg viewBox="0 0 9 9"><use href="#leaf"/></svg></button><button class="lf lf2" aria-label="나뭇잎 줍기"><svg viewBox="0 0 9 9"><use href="#leaf"/></svg></button><button class="lf lf3" aria-label="나뭇잎 줍기"><svg viewBox="0 0 9 9"><use href="#leaf"/></svg></button>
           <button class="pet" id="petTag"><span class="heart">♥</span>쓰다듬기</button>
         </div>
       </div>
@@ -346,6 +351,7 @@ const I18N = (() => {
   function itemName(s) { const ps = s.split(' · ').map(part); return ps.every(Boolean) ? ps.join(' · ') : null; }
 
   const EX = {
+    '랜덤 코디': 'Random look', '나뭇잎 줍기': 'Pick up leaf', '덮어쓰기': 'Overwrite', '입기': 'Wear', '가지고 있지 않은 옷은 빼고 입었어요': "Skipped the items you don't own", '길 나뭇잎 +1': 'Path leaf +1',
     // 화면 이름, 버튼
     '산책': 'Walk', '꾸미기': 'Closet', '미션': 'Missions', '통계': 'Stats', '상점': 'Shop', '뱃지': 'Badges', '확인': 'OK', '닫기': 'Close', '취소': 'Cancel', '다음': 'Next', '건너뛰기': 'Skip', '시작하기': 'Start', '나중에': 'Later', '받기': 'Claim', '보기': 'Watch',
     '열기': 'Open', '구매': 'Buy', '전부 구매': 'Buy all', '소장': 'Keep', '보유': 'Owned', '보유만': 'Owned', '전체': 'All', '기본': 'Basic', '사용 중': 'In use', '진행 중': 'In progress', '성공!': 'Done!', '자세히': 'Details', '자세히 ›': 'Details ›', '해지': 'Cancel plan',
@@ -445,6 +451,7 @@ const I18N = (() => {
   const n = '([\\d,]+)';
   const R = (re, fn) => [new RegExp('^' + re + '$'), fn];
   const RULES = [
+    R(n + ' 전부 구매', a => a + ' Buy all'), R(n + ' 소장', a => a + ' Keep'), R('내 코디 ' + n, a => 'My look ' + a), R('내 코디 ' + n + '에 저장했어요', a => 'Saved to My look ' + a), R('내 코디 ' + n + '번으로 갈아입었어요', a => 'Changed into My look ' + a),
     R(n + '보 걷기', a => 'Walk ' + a + ' steps'), R('이번 주 ' + n + '보', a => a + ' steps this week'), R('이번 달 ' + n + '보', a => a + ' steps this month'), R('누적 ' + n + '보', a => a + ' steps in total'), R('하루 ' + n + '보', a => a + ' steps in a day'),
     R(n + '보 넘긴 날 ' + n + '일', (a, b) => b + ' days over ' + a + ' steps'), R(n + '보 넘긴 날', a => 'Days over ' + a + ' steps'), R(n + '일 연속 ' + n + '보', (a, b) => b + ' steps, ' + a + ' days in a row'), R('출석 ' + n + '일', a => 'Check in ' + a + ' days'),
     R('누적 출석 ' + n + '일', a => a + ' check-ins in total'), R('쓰다듬기 ' + n + '번', a => 'Pet ' + a + (a === '1' ? ' time' : ' times')), R('누적 쓰다듬기 ' + n + '번', a => 'Pet ' + a + ' times in total'), R('친밀도 ' + n, a => 'Friendship ' + a), R('(.+)의 이야기', a => tr(a) + "'s story"), R('친밀도 ' + n + '에 열려요', a => 'Opens at friendship ' + a), R(n + ' 미리 열기', a => a + ' Open early'), R('모은 물건 ' + n + ' / ' + n, (a, b) => 'Collected ' + a + ' / ' + b), R('(흔함|드묾|귀함) ×' + n, (a, b) => tr(a) + ' ×' + b), R('만난 개 ' + n + ' · 이름을 아는 개 ' + n, (a, b) => 'Met ' + a + ' · names known ' + b), R('친밀도 \\+' + n, a => 'Friendship +' + a), R('오늘 ' + n + ' / ' + n + ' · 친밀도가 올라요', (a, b) => 'Today ' + a + ' / ' + b + ' · raises friendship'), R('제일 좋아하는 간식이었어요!  \\(친밀도 \\+' + n + '\\)', a => 'That was its favorite!  (friendship +' + a + ')'), R('맛있게 먹었어요\\.  \\(친밀도 \\+' + n + '\\)', a => 'It enjoyed that.  (friendship +' + a + ')'),
@@ -523,10 +530,11 @@ const CONFIG = {
   bundles: [{ n: 10, krw: 1500 }, { n: 30, krw: 3900 }, { n: 60, krw: 6900 }, { n: 120, krw: 12000 }],
   findEvery: 5000, findPerDay: 2, findDup: 2, qEvery: 3000, qPerDay: 3, qGoal: 21, qLeafChance: 0.1, maxDogs: 3,   // 물음표 말풍선
   surprisePerDay: 2,
+  dropH: 8, dropMax: 3,                                 // 길에 떨어지는 나뭇잎: 8시간에 1장, 3장까지만 쌓인다(하루 3장)
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 64;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 65;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -628,6 +636,7 @@ function load(extra) {
   S.eq = Object.assign({}, DEF_EQ, S.eq); for (const k of Object.keys(S.eq)) if (AL[S.eq[k]]) S.eq[k] = AL[S.eq[k]];
   if (S.base) for (const k of Object.keys(S.base)) if (AL[S.base[k]]) S.base[k] = AL[S.base[k]];
   for (const k of Object.keys(S.eq)) if (!ITEM[S.eq[k]]) delete S.eq[k];
+  if (Array.isArray(S.fits)) S.fits = S.fits.map(f => { if (!f) return null; for (const k of Object.keys(f)) { if (AL[f[k]]) f[k] = AL[f[k]]; if (!ITEM[f[k]]) delete f[k]; } return f; });
   S.eq = Object.assign({}, DEF_EQ, S.eq);
   if (S.dog >= S.dogs.length) S.dog = 0;
   if (S.src !== 'sh' && S.src !== 'hc') S.src = S.healthLinked ? 'sh' : 'hc';   // 이미 삼성헬스로 연결한 사람은 그대로, 새로 연결하면 헬스 커넥트
@@ -929,10 +938,22 @@ function drawPair(c, f, bgKey, who, look, dl, ox, oy) {
   if (who !== 'kid') shadow(c, dx + 3, E + 71 + oy, 18, sh); if (who !== 'dog') shadow(c, kx, E + 71 + oy, 14, sh);
   /* 목줄은 그리지 않는다. 모르는 개라서 줄 없이 옆에서 같이 걷는다 */
   if (who !== 'kid') drawDog(c, dx, dy, dl, dp); if (who !== 'dog') drawKid(c, kx - ART.hx, ky - ART.hy, look, kp);
+  if (who !== 'dog' && look && look.leg && f > 0) sparkle(c, kx, E + 52 + oy, f);
   fxFront(c, bgKey, frame, oy);
 }
+/* 전설 옷을 입으면 금빛 반짝이가 아이 뒤에서 생겨 뒤로 흘러가며 사라진다 (걷는 장면과 꾸미기 미리보기에서만) */
+const SPK = [...Array(16)].map((_, i) => ({ ph: i / 16 + ((i * 37) % 7) / 40, y: ((i * 53) % 29) - 10, big: i % 4 === 0, col: ['#ffd24d', '#fff3b0', '#ffffff', '#ffb72e'][i % 4], sp: 16 + ((i * 11) % 9) }));
+function sparkle(c, kx, ky, f) {
+  const t = f * 0.07, W = c.canvas.width;
+  SPK.forEach(p => { const a = (t / 1.5 + p.ph) % 1, x = Math.round(kx + 16 + a * p.sp * 1.7), y = Math.round(ky + p.y - a * 6 + Math.sin((a + p.ph) * 9) * 1.5); if (x > W - 1) return;
+    const tw = Math.sin((a * 5 + p.ph) * 6.28) > -0.3; c.globalAlpha = a < 0.75 ? 1 : Math.max(0, (1 - a) / 0.25); c.fillStyle = p.col;
+    if (p.big && a < 0.6 && tw) { c.fillRect(x, y - 2, 1, 5); c.fillRect(x - 2, y, 5, 1); c.fillStyle = '#ffffff'; c.fillRect(x, y, 1, 1); }
+    else if (a < 0.8 && tw) { c.fillRect(x, y - 1, 1, 3); c.fillRect(x - 1, y, 3, 1); }
+    else c.fillRect(x, y, 1, 1); });
+  c.globalAlpha = 1;
+}
 const artOf = id => id && ITEM[id] ? (ITEM[id].art || ITEM[id]) : null;
-function kidLook(over) { const e = Object.assign({}, S.eq, over); return { hair: artOf(e.hair) || ART.hairs[0], hat: artOf(e.hat), acc: artOf(e.acc), out: artOf(e.out) || ART.outs[0] }; }
+function kidLook(over) { const e = Object.assign({}, S.eq, over); return { hair: artOf(e.hair) || ART.hairs[0], hat: artOf(e.hat), acc: artOf(e.acc), out: artOf(e.out) || ART.outs[0], leg: !!(ITEM[e.out] && ITEM[e.out].rar === 3) }; }
 function dogLook(over, fur) { const e = Object.assign({}, S.eq, over); return { fur: fur == null ? S.dog : fur, hat: artOf(e.dhat), out: artOf(e.dout), sock: artOf(e.dsock), tail: artOf(e.dtail) }; }
 
 /* 시간대: 해 뜨는 시각과 지는 시각을 계산한다. 위치 권한 없이 시간대(타임존)로 어림한다 */
@@ -1104,7 +1125,7 @@ function renderHome() {
   $('surChip').classList.toggle('on', !!act || ok > 0); $('surChip').textContent = ok ? '깜짝 미션 성공! 받기' : act ? '깜짝 미션 ' + left(act.e) : '';
   const fc = $('face').getContext('2d'); fc.clearRect(0, 0, 11, 11); rows(fc, markTop(DOG_TOP, dogLook()), -1, 1, dogPal(dogLook()));
   $('healthCard').hidden = !(NATIVE && !S.healthLinked) && !healthErr;
-  renderDev();
+  renderDev(); dropShow();
 }
 const petReady = () => Date.now() - (S.lastPet || 0) >= CONFIG.petCooldownH * 3600000;
 let bubbleT = 0;
@@ -1112,6 +1133,12 @@ function say(text) { $('bubble').textContent = text; clearTimeout(bubbleT); bubb
 let lastThought = '';   // 아래 말풍선은 머리 위 생각과 같은 말을 보여 준다. 말을 걸기(쓰다듬기) 전까지 개는 혼자 생각 중이다
 const thoughtFor = (text, dog) => { const un = dog && !dog.known; if (un && text[0] === '(') return text; const bare = text.replace(/^\(|\)$/g, ''); return un ? '(' + bare.replace(/[!…]+$/, '') + ')' : bare; };   // 이름을 모르는 개의 생각은 괄호 속에
 function idleLine() { const dog = S.dogs[S.dog]; lastThought = thoughtFor(lastThought || pick(dog.known ? THOUGHTS : LINES_EARLY), dog); $('bubble').textContent = lastThought; }
+/* 길에 떨어진 나뭇잎: 8시간에 1장씩, 3장까지만 쌓인다. 안 주우면 더 안 쌓여서 자주 들어올 이유가 된다 */
+let dropOrd = [0, 1, 2];   // 주운 자리는 맨 뒤로 보내서, 누른 그 나뭇잎이 사라지게 한다
+function dropN() { const H = CONFIG.dropH * 3600000, now = Date.now(); if (!S.dropT || S.dropT > now) { S.dropT = S.dropT ? now : now - H; save(); } return Math.min(CONFIG.dropMax, Math.floor((now - S.dropT) / H)); }
+function dropShow() { const n = dropN(), els = document.querySelectorAll('.lf'); els.forEach(b => b.classList.remove('on')); dropOrd.slice(0, n).forEach(i => els[i] && els[i].classList.add('on')); }
+function dropTap(i) { const n = dropN(), H = CONFIG.dropH * 3600000; if (n <= 0) return; S.dropT = n >= CONFIG.dropMax ? Date.now() - (n - 1) * H : S.dropT + H;
+  dropOrd = dropOrd.filter(x => x !== i).concat(i); buzz('light'); giveLeaves(1); say('어? 나뭇잎이 떨어져 있다. (나뭇잎 +1)'); dropShow(); }
 /* 장면에서 개나 아이를 누르면 반응한다 (나뭇잎은 주지 않는다) */
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const BARK = ['멍!', '왈!', '멍멍!', '(킁킁)', '헥헥'], KIDSAY = ['안녕!', '헤헤', '가자!', '♪', '좋아!'];
@@ -1304,7 +1331,7 @@ function renderCloset() {
   const cost = tryCost(), el = $('s-closet'); let h = '';
   { const lend = passOn(), dirty = lend ? lentIds().length : Object.keys(TRY).length;   // 머리줄에는 나뭇잎 수와 사는 버튼 하나만. 이용권 표시와 초기화는 그림 위에 얹는다
     h += '<div class="pvwrap"><div class="pvline"><b>미리보기<span class="myleaf">' + LEAF + '<span class="leafN">' + fmt(S.leaves) + '</span></span></b>' + (dirty && cost ? '<button class="btn sm" data-act="buyall">' + LEAF + cost + (lend ? ' 소장' : ' 전부 구매') + '</button>' : '') + '</div>';
-    h += '<div class="pv' + (tab === 'bg' ? ' big' : '') + '"><canvas id="pv" width="' + (tab === 'bg' ? 120 : 100) + '" height="' + (tab === 'bg' ? 104 : 46) + '"></canvas>' + (lend ? '<span class="pvpass">자유이용권 사용중</span>' : '') + (dirty ? '<button class="pvreset" data-act="tryreset" aria-label="초기화">↺</button>' : '') + '</div></div>'; }
+    h += '<div class="pv' + (tab === 'bg' ? ' big' : '') + '"><canvas id="pv" width="' + (tab === 'bg' ? 120 : 100) + '" height="' + (tab === 'bg' ? 104 : 46) + '"></canvas>' + (tab !== 'bg' ? '<button class="pvdice" data-act="dice" aria-label="랜덤 코디"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="#3d3550" d="M2 2h1v1H2zM6 2h1v1H6zM4 4h1v1H4zM2 6h1v1H2zM6 6h1v1H6z"/></svg></button>' : '') + (lend ? '<span class="pvpass">자유이용권 사용중</span>' : '') + (tab !== 'bg' ? '<div class="pvfits">' + [0, 1, 2].map(i => { const f = (S.fits || [])[i]; return '<button data-fit="' + i + '" class="' + (f ? (fitIsOn(f) ? 'on' : '') : 'empty') + '" aria-label="내 코디 ' + (i + 1) + '">' + (f ? i + 1 : '+') + '</button>'; }).join('') + '</div>' : '') + (dirty ? '<button class="pvreset" data-act="tryreset" aria-label="초기화">↺</button>' : '') + '</div></div>'; }
   h += '<div class="seg">' + [['p', '사람'], ['d', '모르는개'], ['bg', '배경']].map(([k, n]) => '<button data-tab="' + k + '"' + (tab === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>';
   if (tab === 'bg') {
     const list = ITEMS.filter(i => i.who === 'bg'), sx = SETOF[TRY.bg || S.eq.bg];
@@ -1337,6 +1364,31 @@ function drawPreview() {
   const cv = $('pv'); if (!cv || !artReady) return; const c = cv.getContext('2d'), key = bgKey(TRY.bg || S.eq.bg);
   if (tab === 'bg') { drawBG(c, key, off); drawPair(c, frame, key, 'both', kidLook(TRY), dogLook(TRY)); }
   else { drawBG(c, key, off, -58); drawPair(c, frame, key, tab === 'p' ? 'kid' : 'dog', kidLook(TRY), dogLook(TRY), tab === 'p' ? -29 : 10, -58); }
+}
+/* 주사위: 아직 없는 옷 가운데에서 아무거나 골라 입혀 본다 (사지는 않는다) */
+function dice() {
+  const lend = passOn(), slots = tab === 'p' ? [['hair', 1], ['out', 1], ['hat', 0.6], ['acc', 0.4]] : [['dout', 1], ['dhat', 0.6], ['dsock', 0.5], ['dtail', 0.5]];
+  slots.forEach(([s, p]) => { const pool = ITEMS.filter(i => i.slot === s && !isOwned(i));
+    if (!pool.length || Math.random() > p) { if (lend) { if (S.eq[s] && !isOwned(ITEM[S.eq[s]])) unwearLent(s); } else delete TRY[s]; return; }
+    const it = pick(pool); if (lend) wearLent(it.id); else TRY[s] = it.id; });
+  picked = null; buzz('light'); burst(tapX, tapY, ['#ffd24d', '#ffffff', '#ff7a7a'], 8, 28); if (lend) save(); renderCloset(); renderAlert();
+}
+/* 내 코디: 지금 입은 옷(아이와 개)을 세 칸에 저장해 두고 한 번에 갈아입는다 */
+const FIT_SLOTS = ['hair', 'hat', 'acc', 'out', 'dhat', 'dout', 'dsock', 'dtail'];
+const fitNow = () => { const o = {}; FIT_SLOTS.forEach(s => { if (S.eq[s]) o[s] = S.eq[s]; }); return o; };
+const fitIsOn = f => FIT_SLOTS.every(s => (f[s] || '') === (S.eq[s] || ''));
+const fitOver = f => { const o = {}; FIT_SLOTS.forEach(s => o[s] = f[s]); return o; };
+function fitSave(i) { if (!Array.isArray(S.fits)) S.fits = [null, null, null]; S.fits[i] = fitNow(); save(); toast('내 코디 ' + (i + 1) + '에 저장했어요'); renderCloset(); }
+function fitWear(i) { const f = S.fits[i]; let miss = 0;
+  FIT_SLOTS.forEach(s => { const id = f[s], it = id && ITEM[id]; delete TRY[s];
+    if (!id) { if (!REQ[s]) { delete S.eq[s]; if (S.base) delete S.base[s]; } return; }
+    if (it && isOwned(it)) { S.eq[s] = id; if (S.base) delete S.base[s]; } else if (it && passOn()) wearLent(id); else miss++; });
+  day().ch++; save(); toast(miss ? '가지고 있지 않은 옷은 빼고 입었어요' : '내 코디 ' + (i + 1) + '번으로 갈아입었어요'); refresh();
+}
+function fitTap(i) { const f = (S.fits || [])[i]; buzz('light'); if (!f) { burst(tapX, tapY, ['#ffd24d', '#ffffff', '#ff7a7a'], 8, 28); fitSave(i); return; }
+  modal('<h2>내 코디 ' + (i + 1) + '</h2><canvas width="120" height="46" style="width:100%;border:2px solid var(--ink);border-radius:10px;margin:10px auto;display:block;image-rendering:pixelated"></canvas>',
+    [['닫기', null, 'white'], ['덮어쓰기', () => fitSave(i), 'white'], ['입기', () => fitWear(i)]],
+    m => { const c = m.querySelector('canvas').getContext('2d'), key = bgKey(S.eq.bg); c.imageSmoothingEnabled = false; drawBG(c, key, 0, -58); drawPair(c, 0, key, 'both', kidLook(fitOver(f)), dogLook(fitOver(f)), 0, -58); });
 }
 function tapItem(id) {
   const it = ITEM[id], slot = it.slot; picked = it;
@@ -1583,13 +1635,14 @@ function renderDev() {
   const btn = (a, t) => '<button class="btn sm white" data-dev="' + a + '">' + t + '</button>';
   p.innerHTML = '<div><b>개발자 전용</b> (출시 때 삭제) · ' + (NATIVE ? srcName() + ': ' + healthStatus + ' · 오늘 ' + fmt(healthToday) + '보' + (adInfo ? ' · 광고: ' + adInfo : '') : '웹 미리보기') + '</div>' +
     '<div class="rowb">' + btn('s100', '+100보') + btn('s1000', '+1,000보') + btn('s5000', '+5,000보') + btn('past', '어제·그제 만보') + '</div>' +
-    '<div class="rowb">' + btn('leaf', '나뭇잎 +100') + btn('passend', '이용권 지금 끝내기') + btn('att', '출석 끊김 테스트') + btn('sur', '깜짝 미션 지금') + btn('q', '물음표 +10번 (' + S.qTaps + ')') + btn('name', '이름 공개') + '</div>' +
+    '<div class="rowb">' + btn('leaf', '나뭇잎 +100') + btn('drop', '길 나뭇잎 +1') + btn('passend', '이용권 지금 끝내기') + btn('att', '출석 끊김 테스트') + btn('sur', '깜짝 미션 지금') + btn('q', '물음표 +10번 (' + S.qTaps + ')') + btn('name', '이름 공개') + '</div>' +
     '<div class="rowb">' + btn('upd', '업데이트 확인 (화면 ' + WEB_V + ')') + btn('tut', '튜토리얼 다시 보기') + btn('tod', '시간대: ' + ({ '': '자동', dawn: '새벽', day: '낮', night: '밤' })[S.tod]) + (NATIVE ? btn('sync', '걸음 새로고침') + btn('src', '걸음 출처 바꾸기 (지금: ' + srcName() + ')') + btn('hcopen', '헬스 커넥트 설정') + btn('adst', '광고 상태') + btn('notitest', '알림 시험 (15초 뒤)') : btn('sensor', sensorOn ? '흔들림 센서 끄기' : '흔들림 센서 켜기')) + btn('reset', '처음부터') + btn('off', '개발자 모드 끄기') + '</div>';
 }
 function devAct(a) {
   if (a[0] === 's' && +a.slice(1)) testSteps(+a.slice(1));
   else if (a === 'past') { [1, 2].forEach(i => { const k = dkey(addDays(new Date(), -i)), need = 10000 - (S.steps[k] || 0); if (need > 0) testSteps(need, k); }); toast('어제와 그제를 10,000보로 채웠어요'); }
   else if (a === 'leaf') giveLeaves(100);
+  else if (a === 'drop') { dropN(); S.dropT -= CONFIG.dropH * 3600000; save(); }
   else if (a === 'passend') { if (passOn()) { S.pass.cancel = 1; S.pass.next = Date.now() - 1; passTick(); toast('자유이용권이 끝났어요. 소장하지 않은 아이템을 벗겼어요'); refresh(); } else toast('이용권이 없어요'); }
   else if (a === 'att') { for (let i = 2; i <= 9; i++) { const k = dkey(addDays(new Date(), -i)); day(k).a = 1; if (S.first > k) S.first = k; } const y = dkey(addDays(new Date(), -1)); day(y).a = 0; day(y).f = 0; S.attAsked = ''; save(); refresh(); checkForgive(); return; }
   else if (a === 'sur') { const x = surActive(); if (x) x.st = 3; surStart(true); save(); }
@@ -1616,7 +1669,7 @@ const sc = $('scene').getContext('2d'); let off = 0, lastT = 0, acc = 0;
 function loop(t) {
   requestAnimationFrame(loop); if (!artReady || document.hidden) { lastT = t; return; }
   acc += Math.min(200, t - lastT); lastT = t; if (acc < 70) return; while (acc >= 70) { acc -= 70; off++; frame++; }
-  if (cur === 'home') { const key = bgKey(S.eq.bg); drawBG(sc, key, off); drawPair(sc, frame, key, 'both', kidLook(), dogLook()); if (hopD > 0) hopD--; if (hopK > 0) hopK--; floatOrbs(); thinkTick(key); }
+  if (cur === 'home') { const key = bgKey(S.eq.bg); drawBG(sc, key, off); drawPair(sc, frame, key, 'both', kidLook(), dogLook()); if (hopD > 0) hopD--; if (hopK > 0) hopK--; floatOrbs(); thinkTick(key); if (frame % 120 === 0) dropShow(); }
   else if (cur === 'closet') drawPreview();
 }
 
@@ -1631,13 +1684,14 @@ function go(name) {
 }
 function refresh() { passTick(); checkBadges(); renderTop(); renderAlert(); if (cur !== 'home') renderHome(); RENDER[cur](); if (artReady && !$('overlay').classList.contains('on')) checkSets(); if (artReady && !$('overlay').classList.contains('on')) checkStory(); if (artReady && !$('overlay').classList.contains('on')) checkFind(); }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.go));
-$('loveRow').onclick = () => storyBook(); $('face').parentNode.onclick = () => storyBook();   /* 말풍선 옆 얼굴을 눌러도 이야기가 열린다 */ $('snackBtn').onclick = e => { e.stopPropagation(); snackMenu(); }; $('leafPill').onclick = () => go('shop'); $('petTag').onclick = petDog; document.querySelectorAll('.qb').forEach(b => b.onclick = qTap); $('surChip').onclick = () => go('mission');
+$('loveRow').onclick = () => storyBook(); $('face').parentNode.onclick = () => storyBook();   /* 말풍선 옆 얼굴을 눌러도 이야기가 열린다 */ $('snackBtn').onclick = e => { e.stopPropagation(); snackMenu(); }; $('leafPill').onclick = () => go('shop'); $('petTag').onclick = petDog; document.querySelectorAll('.qb').forEach(b => b.onclick = qTap); document.querySelectorAll('.lf').forEach((b, i) => b.onclick = () => dropTap(i)); $('surChip').onclick = () => go('mission');
 $('scene').onclick = e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 120, y = (e.clientY - r.top) / r.height * 104; if (x > 24 && x < 58 && y > 70 && y < 100) tapDog(e.clientX, e.clientY); else if (x > 62 && x < 88 && y > 62 && y < 100) tapKid(e.clientX, e.clientY); };
 $('menuBtn').onclick = menu; $('todayLabel').onclick = devTap; $('healthBtn').onclick = () => syncHealth(true);
 $('main').addEventListener('click', e => {
-  const t = e.target.closest('[data-item],[data-deal],[data-tab],[data-filt],[data-grp],[data-own],[data-dog],[data-act],[data-set],[data-box],[data-bundle],[data-claim],[data-mtab],[data-dev]'); if (!t || t.disabled) return; const d = t.dataset;
+  const t = e.target.closest('[data-item],[data-deal],[data-tab],[data-filt],[data-grp],[data-own],[data-dog],[data-act],[data-set],[data-box],[data-bundle],[data-claim],[data-mtab],[data-dev],[data-fit]'); if (!t || t.disabled) return; const d = t.dataset;
   if (d.set) trySet(d.set); else if (d.item) tapItem(d.item);
   else if (d.deal) buyDeal(d.deal);
+  else if (d.fit) fitTap(+d.fit);
   else if (d.tab) { tab = d.tab; filt = ''; grp = '전체'; shown = 60; picked = null; chipReset = true; renderCloset(); }
   else if (d.filt) { filt = d.filt; grp = '전체'; shown = 60; chipReset = true; renderCloset(); }
   else if (d.grp) { grp = d.grp; shown = 60; renderCloset(); }
@@ -1650,7 +1704,7 @@ $('main').addEventListener('click', e => {
     setTimeout(() => { claim(code); const nr = $('s-mission').querySelector('[data-row="' + code + '"]'); if (nr) nr.classList.add('rise'); }, 330); }
   else if (d.mtab) { mTab = d.mtab; renderMission(); }
   else if (d.dev) devAct(d.dev);
-  else if (d.act === 'shop') go('shop'); else if (d.act === 'buyall') buyAll(); else if (d.act === 'tryreset') { TRY = {}; picked = null; if (passOn()) { lentIds().forEach(id => unwearLent(ITEM[id].slot)); save(); } renderCloset(); renderAlert(); } else if (d.act === 'passinfo') passInfo(); else if (d.act === 'odds') showOdds(); else if (d.act === 'setbox') openSetBox(); else if (d.act === 'more') { shown += 100; renderCloset(); } else if (d.act === 'attend') attend(); else if (d.act === 'ad') watchAd();
+  else if (d.act === 'shop') go('shop'); else if (d.act === 'buyall') buyAll(); else if (d.act === 'dice') dice(); else if (d.act === 'tryreset') { TRY = {}; picked = null; if (passOn()) { lentIds().forEach(id => unwearLent(ITEM[id].slot)); save(); } renderCloset(); renderAlert(); } else if (d.act === 'passinfo') passInfo(); else if (d.act === 'odds') showOdds(); else if (d.act === 'setbox') openSetBox(); else if (d.act === 'more') { shown += 100; renderCloset(); } else if (d.act === 'attend') attend(); else if (d.act === 'ad') watchAd();
 });
 
 /* ===== 시작 ===== */

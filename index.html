@@ -539,7 +539,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 67;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 68;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -944,10 +944,45 @@ function drawPair(c, f, bgKey, who, look, dl, ox, oy) {
   if (who !== 'kid') shadow(c, dx + 3, E + 71 + oy, 18, sh); if (who !== 'dog') shadow(c, kx, E + 71 + oy, 14, sh);
   /* 목줄은 그리지 않는다. 모르는 개라서 줄 없이 옆에서 같이 걷는다 */
   if (who !== 'kid') drawDog(c, dx, dy, dl, dp); if (who !== 'dog') drawKid(c, kx - ART.hx, ky - ART.hy, look, kp);
+  if (look && look.fx && f > 0) setFx(c, look.fx, who, kx, dx, oy, f);
   fxFront(c, bgKey, frame, oy);
 }
+/* 세트 효과: 세트 네 가지(헤어·모자·옷·개 아이템)를 다 입으면 걸을 때 그 세트만의 효과가 따라온다. 배경은 상관없다 */
+const SFX_PAL = { w: '#ffffff', s: '#dbe8f7', b: '#7cc4f5', B: '#d6f0ff', p: '#ff9ec4', P: '#ffd3e6', c: '#4de3ff', m: '#ff6fd8', y: '#ffd24d', Y: '#fff3b0', v: '#b28cf0', r: '#e8503a', o: '#ff9a3c', h: '#ff5b6e', H: '#ffb3c0', g: '#7ccf6a', G: '#3f9a3a', d: '#e6c88e', D: '#cfa968', e: '#ffb72e', k: '#3d3550', t: '#8fe6d6' };
+const SFX = {   // m: back 뒤로 흩날림 / fall 위에서 떨어짐 / rise 위로 떠오름 / feet 발밑에서 피어남
+  cloud: [{ m: 'feet', n: 10, sh: [['..ww..', '.wwww.', 'wwwwww', '.ssss.'], ['.ww.', 'wwww', 'ssss'], ['ww', 'ss']] }, { m: 'rise', n: 8, sh: [['.w', 'ww', 'w.', 's.'], ['w.', 'ww', '.s']] }],
+  beach: [{ m: 'feet', n: 12, sh: [['b...b', '.b.b.', '..B..'], ['b.b', '.B.'], ['B'], ['b']] }, { m: 'rise', n: 8, sh: [['.BB.', 'B..B', 'B..B', '.BB.'], ['.B.', 'B.B', '.B.'], ['B']] }],
+  blossom: [{ m: 'fall', n: 20, sh: [['.pp', 'ppP', '.P.'], ['pp', '.P'], ['P', 'p'], ['p']] }],
+  snow: [{ m: 'fall', n: 16, sh: [['..w..', 'w.w.w', '.wBw.', 'w.w.w', '..w..'], ['w.w', '.B.', 'w.w'], ['.w.', 'wBw', '.w.'], ['w']] }, { m: 'feet', n: 6, sh: [['.ww.', 'wwww', 'ssss'], ['ww', 'ss']] }],
+  city: [{ m: 'rise', n: 14, sh: [['..cc', '..c.', '..c.', 'ccc.', 'ccc.'], ['..mm', '..m.', '..m.', 'mmm.', 'mmm.'], ['.yy', '.y.', 'yy.', 'yy.'], ['c'], ['m']] }],
+  space: [{ m: 'back', n: 16, sh: [['..y..', '.yYy.', 'yYYYy', '.yYy.', '..y..'], ['.y.', 'yYy', '.y.'], ['..vv..', 'YvvvvY', '..vv..'], ['y'], ['v']] }, { m: 'rise', n: 6, sh: [['Y'], ['w']] }],
+  autumn: [{ m: 'fall', n: 18, sh: [['r.r.r', 'rrrrr', '.rrr.', '..r..'], ['o.o.o', 'ooooo', '.ooo.', '..o..'], ['y.y', 'yyy', '.y.'], ['r.r', 'rrr', '.r.'], ['o']] }],
+  rain: [{ m: 'fall', n: 14, sh: [['b', 'b', 'b', 'B'], ['b', 'b', 'B']] }, { m: 'feet', n: 10, sh: [['B.....B', '.BBBBB.'], ['B...B', '.BBB.'], ['B.B']] }],
+  sunset: [{ m: 'rise', n: 14, sh: [['hh.hh', 'hhhhh', '.hhh.', '..h..'], ['H.H', 'HHH', '.H.'], ['h.h', 'hhh', '.h.'], ['e'], ['H']] }],
+  canola: [{ m: 'back', n: 12, sh: [['.y.y.', 'yyoyy', '.yoy.', 'yy.yy'], ['.y.', 'yoy', '.y.'], ['y'], ['Y']] }, { m: 'rise', n: 6, sh: [['ww.ww', 'wwkww', 'w.k.w'], ['w.w', 'wkw', 'w.w']], flap: 1 }],
+  sea: [{ m: 'rise', n: 18, sh: [['.BB.', 'B..B', 'B..B', '.BB.'], ['.B.', 'B.B', '.B.'], ['.t.', 't.t', '.t.'], ['B'], ['t']] }],
+  desert: [{ m: 'feet', n: 16, sh: [['..dd..', '.dddd.', 'dddddd', '.DDDD.'], ['.dd.', 'dddd', 'DDD.'], ['dd', 'D.'], ['d']] }],
+  camp: [{ m: 'rise', n: 16, sh: [['e', 'o'], ['.y.', 'yey', '.o.'], ['o'], ['y'], ['e', 'r']] }, { m: 'back', n: 6, sh: [['.g.', 'gYg', '.g.'], ['Y']] }],
+  xmas: [{ m: 'back', n: 16, sh: [['..y..', '.yYy.', 'yYYYy', '.yYy.', '..y..'], ['.r.', 'rHr', '.r.'], ['.g.', 'gYg', '.g.'], ['.y.', 'yYy', '.y.'], ['r'], ['g']] }, { m: 'fall', n: 6, sh: [['w'], ['.w.', 'www', '.w.']] }]
+};
+function setFxKey(e) { const ids = new Set(Object.values(e)); const x = SETS.find(x => x.items.every(id => ids.has(id))); return x ? ITEM[x.bg].key : null; }
+function setFx(c, key, who, kx, dx, oy, f) {
+  const L = SFX[key]; if (!L) return; const E = 24, W = c.canvas.width, gy = E + 70 + oy, t = f * 0.07;
+  const org = who === 'dog' ? [[dx + 20, 12, gy - 16]] : who === 'kid' ? [[kx + 13, 14, gy - 26]] : [[kx + 13, 14, gy - 26], [kx + 13, 14, gy - 26], [dx + 20, 12, gy - 16]];   // [뒤쪽 시작 x, 몸 너비, 머리 높이 y]. 아이 쪽에 더 많이
+  L.forEach((ly, li) => { const p = fxp('sfx' + key + li, ly.n);
+    for (let i = 0; i < ly.n; i++) { const o = org[i % org.length], sh = ly.sh[i % ly.sh.length], T = 1.4 + p[i * 4] * 0.9, a = (t / T + p[i * 4 + 1]) % 1, r2 = p[i * 4 + 2], r3 = p[i * 4 + 3], sw = Math.sin((a + r2) * 9); let x, y;
+      if (ly.m === 'back') { x = o[0] + a * (16 + r2 * 14); y = o[2] + r3 * (gy - o[2] - 2) - a * 5 + sw * 1.5; }
+      else if (ly.m === 'fall') { x = o[0] - o[1] + r2 * (o[1] + 14) + a * 10 + sw * 1.5; y = o[2] - 6 + a * (gy - o[2] + 5); }
+      else if (ly.m === 'rise') { x = o[0] - 4 + r2 * 14 + a * 8 + sw * 1.5; y = gy - 6 - r3 * 8 - a * (gy - o[2] + 4); }
+      else { x = o[0] - 8 + r2 * 6 + a * 12; y = gy - (sh.length - 1) - Math.sin(a * 3.14) * (1 + r3 * 3); }
+      x = Math.round(x); y = Math.round(y); if (x < 0 || x + sh[0].length > W) continue;
+      c.globalAlpha = a < 0.08 ? a / 0.08 : a > 0.72 ? Math.max(0, (1 - a) / 0.28) : 1;
+      rows(c, ly.flap && Math.floor(t * 6 + i) % 2 ? sh.map(r => r.replace(/^ww|ww$/g, m => m === r.slice(0, 2) ? '.w' : 'w.')) : sh, x, y, SFX_PAL); }
+  });
+  c.globalAlpha = 1;
+}
 const artOf = id => id && ITEM[id] ? (ITEM[id].art || ITEM[id]) : null;
-function kidLook(over) { const e = Object.assign({}, S.eq, over); return { hair: artOf(e.hair) || ART.hairs[0], hat: artOf(e.hat), acc: artOf(e.acc), out: artOf(e.out) || ART.outs[0] }; }
+function kidLook(over) { const e = Object.assign({}, S.eq, over); return { hair: artOf(e.hair) || ART.hairs[0], hat: artOf(e.hat), acc: artOf(e.acc), out: artOf(e.out) || ART.outs[0], fx: setFxKey(e) }; }
 function dogLook(over, fur) { const e = Object.assign({}, S.eq, over); return { fur: fur == null ? S.dog : fur, hat: artOf(e.dhat), out: artOf(e.dout), sock: artOf(e.dsock), tail: artOf(e.dtail) }; }
 
 /* 시간대: 해 뜨는 시각과 지는 시각을 계산한다. 위치 권한 없이 시간대(타임존)로 어림한다 */

@@ -289,7 +289,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
         </div>
       </div>
       <div class="homeR">
-        <div class="say"><div class="face"><canvas id="face" width="11" height="11"></canvas></div><div class="bubble" id="bubble">…</div></div>
+        <div class="say"><div class="face" role="button" tabindex="0" style="cursor:pointer"><canvas id="face" width="11" height="11"></canvas></div><div class="bubble" id="bubble">…</div></div>
         <div class="love" id="loveRow" role="button" tabindex="0"><b id="dogName">???</b><span class="heart">♥</span><div class="mini"><i id="loveBar"></i></div><small id="loveText"></small><button class="btn sm white" id="snackBtn">간식</button></div>
         <div class="qprog" id="qprog" hidden><div class="mini"><i id="qprogBar"></i></div><small id="qprogText"></small></div>
         <div class="card today">
@@ -525,7 +525,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 54;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 55;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -1617,7 +1617,7 @@ function go(name) {
 }
 function refresh() { passTick(); checkBadges(); renderTop(); renderAlert(); if (cur !== 'home') renderHome(); RENDER[cur](); if (artReady && !$('overlay').classList.contains('on')) checkSets(); if (artReady && !$('overlay').classList.contains('on')) checkStory(); if (artReady && !$('overlay').classList.contains('on')) checkFind(); }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.go));
-$('loveRow').onclick = storyBook; $('snackBtn').onclick = e => { e.stopPropagation(); snackMenu(); }; $('leafPill').onclick = () => go('shop'); $('petTag').onclick = petDog; document.querySelectorAll('.qb').forEach(b => b.onclick = qTap); $('surChip').onclick = () => go('mission');
+$('loveRow').onclick = storyBook; $('face').parentNode.onclick = storyBook;   /* 말풍선 옆 얼굴을 눌러도 이야기가 열린다 */ $('snackBtn').onclick = e => { e.stopPropagation(); snackMenu(); }; $('leafPill').onclick = () => go('shop'); $('petTag').onclick = petDog; document.querySelectorAll('.qb').forEach(b => b.onclick = qTap); $('surChip').onclick = () => go('mission');
 $('scene').onclick = e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 120, y = (e.clientY - r.top) / r.height * 104; if (x > 24 && x < 58 && y > 70 && y < 100) tapDog(e.clientX, e.clientY); else if (x > 62 && x < 88 && y > 62 && y < 100) tapKid(e.clientX, e.clientY); };
 $('menuBtn').onclick = menu; $('todayLabel').onclick = devTap; $('healthBtn').onclick = () => syncHealth(true);
 $('main').addEventListener('click', e => {

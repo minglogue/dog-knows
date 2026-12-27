@@ -268,7 +268,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 
 .fgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.fgc{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:4px 1px 3px;min-width:0}.fgc.no{border-style:dashed;opacity:.55}
 .fgc b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fgc small{display:block;font-size:9px;color:var(--mute)}
-#modal .fgc canvas{width:33px;height:33px;margin:0 auto;border:0;border-radius:6px;background:#eef7ff;display:block;image-rendering:pixelated;animation:none}#modal canvas.fic{width:110px;height:110px;image-rendering:pixelated}
+#modal .fgc canvas{width:33px;height:33px;margin:0 auto;border:0;border-radius:6px;background:#eef7ff;display:block;image-rendering:pixelated;animation:none}#s-mission .fgc canvas{width:44px;height:44px;margin:2px auto 3px;border:0;border-radius:8px;background:#eef7ff;display:block;image-rendering:pixelated;animation:none}#s-mission .fgc{padding:6px 1px 5px}#s-mission .fgc b{font-size:11px}#modal canvas.fic{width:110px;height:110px;image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -525,7 +525,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 58;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 59;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';

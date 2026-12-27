@@ -526,7 +526,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 63;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 64;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -1108,9 +1108,10 @@ function renderHome() {
 }
 const petReady = () => Date.now() - (S.lastPet || 0) >= CONFIG.petCooldownH * 3600000;
 let bubbleT = 0;
-function say(text) { $('bubble').textContent = text; clearTimeout(bubbleT); bubbleT = setTimeout(idleLine, 6000); }
-let lastThought = '';   // 이름을 모르는 개는 아래 말풍선도 머리 위 생각과 같은 말을 보여 준다
-function idleLine() { const dog = S.dogs[S.dog]; if (!dog.known) { $('bubble').textContent = lastThought || (lastThought = pick(LINES_EARLY)); return; } $('bubble').textContent = LINES[Math.floor(Math.random() * LINES.length)]; }
+function say(text) { $('bubble').textContent = text; clearTimeout(bubbleT); bubbleT = setTimeout(idleLine, 6000); const e = $('think'); if (text.indexOf(e.textContent) !== 0) e.classList.remove('on'); if (thinkNext) thinkNext = Math.max(thinkNext, Date.now() + 6500); }   // 아래 말풍선에 다른 말이 뜨는 동안에는 머리 위 생각을 숨겨서 둘이 어긋나지 않게 한다
+let lastThought = '';   // 아래 말풍선은 머리 위 생각과 같은 말을 보여 준다. 말을 걸기(쓰다듬기) 전까지 개는 혼자 생각 중이다
+const thoughtFor = (text, dog) => { const un = dog && !dog.known; if (un && text[0] === '(') return text; const bare = text.replace(/^\(|\)$/g, ''); return un ? '(' + bare.replace(/[!…]+$/, '') + ')' : bare; };   // 이름을 모르는 개의 생각은 괄호 속에
+function idleLine() { const dog = S.dogs[S.dog]; lastThought = thoughtFor(lastThought || pick(dog.known ? THOUGHTS : LINES_EARLY), dog); $('bubble').textContent = lastThought; }
 /* 장면에서 개나 아이를 누르면 반응한다 (나뭇잎은 주지 않는다) */
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const BARK = ['멍!', '왈!', '멍멍!', '(킁킁)', '헥헥'], KIDSAY = ['안녕!', '헤헤', '가자!', '♪', '좋아!'];
@@ -1121,7 +1122,7 @@ function tapKid(x, y) { tapCount(); buzz('light'); hopK = HOP.length - 1; floatU
 const THOUGHTS = ['간식…', '저 냄새 뭐지', '산책 좋아', '또 걷고 싶다', '…졸려', '배고파', '저 나무 마음에 들어', '꼬리가 저절로 흔들려', '오늘 기분 좋다', '어디까지 가지?', '발바닥이 간질간질', '같이 걸으니까 좋다', '물 마시고 싶다', '저건 뭐지?'];
 const THOUGHT_BG = { night: ['달이 따라온다', '밤공기 좋다'], dawn: ['아침 냄새다'], rain: ['비 냄새 좋아', '발이 젖었어'], snow: ['눈이다!', '발이 차가워'], xmas: ['눈이다!', '반짝반짝하다'], sea: ['물고기다!', '둥둥'], space: ['둥둥 떠 있다', '별이 많다'], beach: ['모래가 따뜻해', '파도 소리'], blossom: ['꽃잎이 코에 붙었어'], autumn: ['낙엽 밟는 소리 좋아'], city: ['불빛이 많다'], desert: ['모래 냄새', '목말라'], camp: ['고기 냄새!', '모닥불 따뜻해'], canola: ['노란 냄새'], sunset: ['하늘이 주황색이야'], cloud: ['폭신폭신하다'] };
 let thinkT = 0, thinkNext = 0;
-function think(text) { const e = $('think'), dg = S.dogs[S.dog]; if (dg && !dg.known && text[0] !== '(') text = '(' + text.replace(/[!…]+$/, '') + ')'; e.textContent = text; if (dg && !dg.known) { lastThought = text; $('bubble').textContent = text; clearTimeout(bubbleT); bubbleT = setTimeout(idleLine, 6000); } e.classList.add('on'); clearTimeout(thinkT); thinkT = setTimeout(() => e.classList.remove('on'), 3800); thinkNext = Date.now() + 14000 + Math.random() * 12000; }
+function think(text) { const e = $('think'), dg = S.dogs[S.dog]; text = thoughtFor(text, dg); e.textContent = text; lastThought = text; $('bubble').textContent = text; clearTimeout(bubbleT); e.classList.add('on'); clearTimeout(thinkT); thinkT = setTimeout(() => e.classList.remove('on'), 3800); thinkNext = Date.now() + 14000 + Math.random() * 12000; }
 function thinkTick(key) { const now = Date.now(); if (!thinkNext) { thinkNext = now + 5000; return; } if (now < thinkNext) return; const extra = THOUGHT_BG[key] || []; think(pick(extra.length && Math.random() < 0.4 ? extra : THOUGHTS)); }
 /* 물음표 공은 장면 위쪽을 천천히 떠다닌다 (개와 아이, 오른쪽 위 버튼은 피한다) */
 function floatOrbs() { const t = performance.now() / 1000; document.querySelectorAll('.qb.on').forEach((b, i) => { b.style.left = (5 + 62 * (0.5 + 0.5 * Math.sin(t * (0.23 + i * 0.06) + i * 2.1))) + '%'; b.style.top = (20 + 20 * (0.5 + 0.5 * Math.sin(t * (0.37 + i * 0.08) + i * 1.3))) + '%'; }); }

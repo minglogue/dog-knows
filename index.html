@@ -525,7 +525,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 50;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 51;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -810,15 +810,34 @@ function loadArt() {
   return Promise.all(jobs).then(() => { artReady = true; });
 }
 function cell(c, i, x, y) { if (i >= 0) c.drawImage(IMG.atlas, (i % ART.cols) * ART.cw, Math.floor(i / ART.cols) * ART.ch, ART.cw, ART.ch, x, y, ART.cw, ART.ch); }
-const POSES = ['stand', 'A', 'stand', 'B'], PI = { stand: 0, A: 1, B: 2 };
+/* 걷기: 여섯 장면이 돈다(pose 0~5). 다리는 그림 묶음에서 꺼내지 않고 여기서 그린다.
+   두 다리를 몸통 폭 안에서 앞뒤로 엇갈리게 하고, 뒤쪽 다리는 살짝 어둡게, 발이 땅에 닿는 장면(1, 4)에서 몸이 한 칸 내려간다. pose가 'stand'면 서 있는 그림 */
+const OUTL = '#3d3550', KID_DX = [1, 2, 1, -1, -2, -1], DOG_DX = [1, 1, 0, -1, -1, 0], kidDown = k => k === 1 || k === 4;
+const LEGC = {};
+function legCols(out) {   // 바지색과 신발색을 서 있는 그림에서 읽어 둔다
+  const i = out.b[0]; if (LEGC[i]) return LEGC[i]; let pa = [111, 168, 240], sh = [255, 122, 122];
+  try { const cv = document.createElement('canvas'); cv.width = ART.cw; cv.height = ART.ch; const g = cv.getContext('2d'); cell(g, i, 0, 0); const d = g.getImageData(10, 27, 1, 2).data; if (d[3] && d[7]) { pa = [d[0], d[1], d[2]]; sh = [d[4], d[5], d[6]]; } } catch (e) {}
+  const col = (p, m) => 'rgb(' + p.map(v => Math.round(v * m)).join(',') + ')';
+  return LEGC[i] = { p: col(pa, 1), s: col(sh, 1), pf: col(pa, 0.86), sf: col(sh, 0.86) };
+}
+function kidLeg(c, x, top, bot, pc, sc) {   // x = 다리 안쪽 왼칸, bot = 신발 줄. 발끝은 가는 쪽(왼쪽)으로 한 칸 나온다
+  c.fillStyle = OUTL; c.fillRect(x - 1, top, 4, bot - top + 2); c.fillRect(x - 2, bot, 1, 2);
+  c.fillStyle = pc; c.fillRect(x, top, 2, bot - top); c.fillStyle = sc; c.fillRect(x - 1, bot, 3, 1);
+}
 function drawKid(c, x, y, look, pose) {   // x,y = 26x34 칸의 왼쪽 위
-  const bob = pose === 'stand' ? 0 : -1, hide = look.hat && look.hat.hide;
-  cell(c, look.out.b[PI[pose]], x, y); cell(c, ART.head, x, y + bob); if (look.acc) cell(c, look.acc.i, x, y + bob); cell(c, look.hair.m, x, y + bob); if (!hide) cell(c, look.hair.t, x, y + bob);
+  const walk = pose !== 'stand', bob = walk && !kidDown(pose) ? -1 : 0, hide = look.hat && look.hat.hide;
+  if (!walk) cell(c, look.out.b[0], x, y);
+  else { const i = look.out.b[0], sx = (i % ART.cols) * ART.cw, sy = Math.floor(i / ART.cols) * ART.ch, n = KID_DX[pose], hip = y + 27 + bob, L = legCols(look.out);
+    c.drawImage(IMG.atlas, sx, sy, ART.cw, 27, x, y + bob, ART.cw, 27);                                   // 허리까지는 서 있는 그림 그대로
+    c.drawImage(IMG.atlas, sx + 17, sy + 27, 9, 1, x + 17, y + 27 + bob, 9, 1); c.drawImage(IMG.atlas, sx + 18, sy + 28, 8, 2, x + 18, y + 28 + bob, 8, 2);   // 망토처럼 다리 옆으로 내려오는 부분
+    c.fillStyle = OUTL; c.fillRect(x + 10, hip, 6, 1);
+    kidLeg(c, x + 12 - n, hip, y + (pose === 5 || pose === 0 ? 27 : 28), L.pf, L.sf); kidLeg(c, x + 12 + n, hip, y + (pose === 2 || pose === 3 ? 27 : 28), L.p, L.s); }
+  cell(c, ART.head, x, y + bob); if (look.acc) cell(c, look.acc.i, x, y + bob); cell(c, look.hair.m, x, y + bob); if (!hide) cell(c, look.hair.t, x, y + bob);
   cell(c, look.out.hood, x, y + bob); if (look.hat) cell(c, look.hat.i, x, y + bob);
 }
 const DOG_TOP = ["....ooooooo..........", "..oogfffffgoo....oo..", ".oggfffffffggo..offo.", ".oggfeffefffggo.offo.", ".oggfeffefffggooofo..", "..obbfnnffbbfffffffo.", "..offfwwfffffVVVVfgo.", "..offfffffffVVVVVfgo.", "...ogffffffVVVVVVgo..", "...ooggggffffffgggo.."];
 /* 다리는 몸통 아래 폭(3~19칸) 안에 둔다. 예전에는 뒷다리가 몸통보다 두 칸 밖으로 나가 끊겨 보였다 */
-const DOG_LEGS = { stand: ["....offoffooffoffo...", "....oSSoSSo.oSSoSSo..", "....ooooooo.ooooooo.."], A: ["...offoooffoffoooffo.", "...oSSo.oSSoSSo.oSSo.", "...oooo.ooooooo.oooo."], B: [".....offoffooffoffo..", ".....oSSoSSooSSoSSo..", ".....oooooooooooooo.."] };
+const DOG_LEGS = { stand: ["....offoffooffoffo...", "....oSSoSSo.oSSoSSo..", "....ooooooo.ooooooo.."] };
 function rows(c, list, x, y, pal) { list.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const col = pal[r[i]]; if (col) { c.fillStyle = col; c.fillRect(x + i, y + j, 1, 1); } } }); }
 const DOG_TOP_ST = DOG_TOP.map((r, j) => j === 7 ? r.replace(/V/g, 'U') : r);
 // 개 무늬. 털 위에 덧칠하는 칸들([글자, 칸 목록])이고 글자 1, 2는 개마다 정한 색, sock은 발끝까지 그 색
@@ -841,9 +860,15 @@ const dogMark = dl => { const dd = typeof DOGS !== 'undefined' && DOGS[dl.fur]; 
 function markTop(list, dl) { const k = dogMark(dl); if (!k) return list; const g = list.map(r => r.split(''));
   k.m.p.forEach(([ch, pts]) => pts.forEach(([x, y]) => { if (g[y] && 'fg12'.includes(g[y][x])) g[y][x] = ch; })); return g.map(r => r.join('')); }
 function dogPal(dl) { const dd = typeof DOGS !== 'undefined' && DOGS[dl.fur], fur = FUR[dd ? dd.fur : dl.fur] || FUR[0], mk = dogMark(dl), v = dl.out ? dl.out.c : fur.f; return { o: '#3d3550', f: fur.f, g: fur.g, e: dd && dd.ey || '#3d3550', n: '#3d3550', w: '#ff8fa0', b: '#ffc4ca', V: v, U: dl.out && dl.out.a ? dl.out.a : v, S: dl.sock ? dl.sock.c : mk && mk.m.sock ? mk.c[0] : fur.f, 1: mk ? mk.c[0] : fur.f, 2: mk && mk.c[1] || fur.g }; }
+function dogLeg(c, x, y, lift, fc, sc) { const h = lift ? 1 : 2; c.fillStyle = OUTL; c.fillRect(x - 1, y, 4, h + 1); if (!lift) { c.fillStyle = fc; c.fillRect(x, y, 2, 1); } c.fillStyle = sc; c.fillRect(x, y + h - 1, 2, 1); }
 function drawDog(c, x, y, dl, pose) {
-  const bob = pose === 'stand' ? 0 : -1, pal = dogPal(dl); let legs = DOG_LEGS[pose]; if (bob) legs = [legs[0], legs[1], legs[1], legs[2]];
-  rows(c, markTop(DOG_TOP_ST, dl), x, y + bob, pal); rows(c, legs, x, y + 10 + bob, pal);
+  const bob = 0, pal = dogPal(dl);
+  rows(c, markTop(DOG_TOP_ST, dl), x, y, pal);
+  if (pose === 'stand') rows(c, DOG_LEGS.stand, x, y + 10, pal);
+  else { const s = DOG_DX[pose], fs = pal.S === pal.f ? pal.g : pal.S;   // 앞다리 한 쌍, 뒷다리 한 쌍을 모으고 대각선끼리 같이 움직인다
+    c.fillStyle = OUTL; c.fillRect(x + 5, y + 10, 13, 1);
+    dogLeg(c, x + 8 - s, y + 10, pose === 5, pal.g, fs); dogLeg(c, x + 14 + s, y + 10, pose === 2, pal.g, fs);
+    dogLeg(c, x + 6 + s, y + 10, pose === 2, pal.f, pal.S); dogLeg(c, x + 13 - s, y + 10, pose === 5, pal.f, pal.S); }
   if (dl.tail) rows(c, ['HH.HH', 'HHAHH'], x + 16, y - 1 + bob, { H: dl.tail.c, A: dl.tail.a || '#ffffff' });
   if (dl.hat) { const hp = { o: '#3d3550', H: dl.hat.c, A: dl.hat.a }; DHAT[dl.hat.shape].rows.forEach(([hx, hy, r]) => rows(c, [r], x + hx, y + hy + bob, hp)); }
 }
@@ -882,9 +907,9 @@ function shadow(c, x, y, w, col) { c.fillStyle = col; c.fillRect(x + 2, y, w - 4
 const HOP = [0, -3, -5, -6, -6, -5, -3, 0]; let hopD = 0, hopK = 0;   // 눌렀을 때 폴짝 뛰는 높이(홈 화면에서만 쓴다)
 function drawPair(c, f, bgKey, who, look, dl, ox, oy) {
   ox = ox || 0; oy = oy || 0; const E = 24, jd = who === 'both' ? HOP[hopD] || 0 : 0, jk = who === 'both' ? HOP[hopK] || 0 : 0, dx = 30 + ox, dy = E + 59 + oy + jd, kx = 72 + ox, ky = E + 52 + oy + jk, sh = IMG.bg[bgKey].shadow;
-  const kp = POSES[Math.floor(f / 3) % 4], dp = POSES[(Math.floor(f / 3) + 1) % 4], kb = kp === 'stand' ? 0 : -1, db = dp === 'stand' ? 0 : -1;
+  const kp = Math.floor(f / 2) % 6, dp = kp, kb = kidDown(kp) ? 0 : -1, db = 0;
   if (who !== 'kid') shadow(c, dx + 3, E + 71 + oy, 18, sh); if (who !== 'dog') shadow(c, kx, E + 71 + oy, 14, sh);
-  if (who === 'both') line(c, dx + 13, dy + 6 + db, kx + 2, ky + 14 + kb, '#ff8fa0');
+  /* 목줄은 그리지 않는다. 모르는 개라서 줄 없이 옆에서 같이 걷는다 */
   if (who !== 'kid') drawDog(c, dx, dy, dl, dp); if (who !== 'dog') drawKid(c, kx - ART.hx, ky - ART.hy, look, kp);
   fxFront(c, bgKey, frame, oy);
 }

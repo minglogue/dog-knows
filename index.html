@@ -256,7 +256,7 @@ h3 button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:12p
 .mrow.tg.on span{background:var(--leaf)}.mrow.tg.on span i{left:16px}
 .setbx{display:flex;align-items:center;gap:10px;width:100%;background:#e8f4fb;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;box-shadow:0 3px 0 var(--ink);text-align:left;font:inherit;margin-bottom:4px}
 .setbx img,.setimg{filter:hue-rotate(150deg) saturate(1.3)}.setbx img{width:48px;image-rendering:pixelated}.setbx>span:nth-child(2){flex:1;min-width:0}.setbx b{display:block;font-size:13px}.setbx small{color:var(--mute);font-size:11px}.setbx:disabled{opacity:.55}
-.pr.setp{color:#2f7fb0;font-weight:700}
+.pr.setp{color:#2f7fb0;font-weight:700}.pr.legp{color:#b57a00;font-weight:700}
 .love{padding:8px 10px 8px 18px;cursor:pointer}.love #snackBtn{padding:5px 10px;font-size:12px;box-shadow:0 2px 0 var(--ink)}
 .stline{text-align:left;background:var(--cream);border:2px solid var(--line);border-radius:12px;padding:9px 12px;margin:6px 0;font-size:13px;line-height:1.5}.stline.lock{color:var(--mute);text-align:center;border-style:dashed;background:none;font-size:12px}
 .mrow.sn{grid-template-columns:auto 1fr auto;gap:0 10px}.mrow.sn canvas{grid-row:1/3;width:44px;height:36px;image-rendering:pixelated}.mrow.sn b{grid-column:2}.mrow.sn small{grid-column:2}.mrow.sn .price{grid-row:1/3;grid-column:3;font-weight:700}.mrow.sn:disabled{opacity:.5}.favh{color:var(--coral);font-style:normal}
@@ -351,6 +351,7 @@ const I18N = (() => {
   function itemName(s) { const ps = s.split(' · ').map(part); return ps.every(Boolean) ? ps.join(' · ') : null; }
 
   const EX = {
+    '뽑기': 'Box only', '내일 또 열어요': 'Come back tomorrow', '전설상자는 하루에 한 번만 열 수 있어요': 'The Legend Box opens once a day',
     '랜덤 코디': 'Random look', '나뭇잎 줍기': 'Pick up leaf', '덮어쓰기': 'Overwrite', '입기': 'Wear', '가지고 있지 않은 옷은 빼고 입었어요': "Skipped the items you don't own", '길 나뭇잎 +1': 'Path leaf +1',
     // 화면 이름, 버튼
     '산책': 'Walk', '꾸미기': 'Closet', '미션': 'Missions', '통계': 'Stats', '상점': 'Shop', '뱃지': 'Badges', '확인': 'OK', '닫기': 'Close', '취소': 'Cancel', '다음': 'Next', '건너뛰기': 'Skip', '시작하기': 'Start', '나중에': 'Later', '받기': 'Claim', '보기': 'Watch',
@@ -530,11 +531,12 @@ const CONFIG = {
   bundles: [{ n: 10, krw: 1500 }, { n: 30, krw: 3900 }, { n: 60, krw: 6900 }, { n: 120, krw: 12000 }],
   findEvery: 5000, findPerDay: 2, findDup: 2, qEvery: 3000, qPerDay: 3, qGoal: 21, qLeafChance: 0.1, maxDogs: 3,   // 물음표 말풍선
   surprisePerDay: 2,
+  legBoxPerDay: 1,                                      // 전설상자는 하루에 한 번만 열 수 있다
   dropH: 8, dropMax: 3,                                 // 길에 떨어지는 나뭇잎: 8시간에 1장, 3장까지만 쌓인다(하루 3장)
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 65;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 66;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -605,7 +607,8 @@ const FUR = [{ f: '#ffffff', g: '#e4e2f0' }, { f: '#ffe7bf', g: '#efc98f' }, { f
   { f: '#c99a6b', g: '#a87648' }, { f: '#f0c27a', g: '#d39a4e' }, { f: '#ffffff', g: '#b98058' }, { f: '#ffe7bf', g: '#b98058' },
   { f: '#f3b98a', g: '#d98f5c' }, { f: '#b9bccb', g: '#8d91a6' }, { f: '#ffffff', g: '#ffe7bf' }, { f: '#a8795a', g: '#7d5540' },
   { f: '#fff2d9', g: '#f3b98a' }, { f: '#fff0f0', g: '#f2c4c4' }, { f: '#9a9db0', g: '#6f7288' }, { f: '#5b5468', g: '#453f52' }];   // 14 까망   // 11 크림에 살구 귀, 12 연분홍, 13 진회색   // 7 살구, 8 은회색, 9 하양에 크림 귀, 10 초콜릿   // 3 갈색, 4 누렁, 5 하양에 갈색 귀, 6 크림에 갈색 귀
-const SETPIECE = new Set(SETS.flatMap(x => x.items)), setOnly = it => SETPIECE.has(it.id) || !!SETOF[it.id];   // 세트상자로만 모으는 것
+const SETPIECE = new Set(SETS.flatMap(x => x.items)), setOnly = it => SETPIECE.has(it.id) || !!SETOF[it.id];
+const legOnly = it => it.rar === 3 && it.who !== 'bg' && !setOnly(it);   // 전설 아이템은 나뭇잎으로 바로 살 수 없고 랜덤박스에서만 나온다   // 세트상자로만 모으는 것
 const pieceSet = id => SETS.find(x => x.items.includes(id));
 const priceOf = it => it.rar < 0 ? 0 : (it.price != null ? it.price : CONFIG.price[it.rar]);
 let ownRef = null, ownLen = -1, ownSet = new Set();
@@ -938,22 +941,10 @@ function drawPair(c, f, bgKey, who, look, dl, ox, oy) {
   if (who !== 'kid') shadow(c, dx + 3, E + 71 + oy, 18, sh); if (who !== 'dog') shadow(c, kx, E + 71 + oy, 14, sh);
   /* 목줄은 그리지 않는다. 모르는 개라서 줄 없이 옆에서 같이 걷는다 */
   if (who !== 'kid') drawDog(c, dx, dy, dl, dp); if (who !== 'dog') drawKid(c, kx - ART.hx, ky - ART.hy, look, kp);
-  if (who !== 'dog' && look && look.leg && f > 0) sparkle(c, kx, E + 52 + oy, f);
   fxFront(c, bgKey, frame, oy);
 }
-/* 전설 옷을 입으면 금빛 반짝이가 아이 뒤에서 생겨 뒤로 흘러가며 사라진다 (걷는 장면과 꾸미기 미리보기에서만) */
-const SPK = [...Array(16)].map((_, i) => ({ ph: i / 16 + ((i * 37) % 7) / 40, y: ((i * 53) % 29) - 10, big: i % 4 === 0, col: ['#ffd24d', '#fff3b0', '#ffffff', '#ffb72e'][i % 4], sp: 16 + ((i * 11) % 9) }));
-function sparkle(c, kx, ky, f) {
-  const t = f * 0.07, W = c.canvas.width;
-  SPK.forEach(p => { const a = (t / 1.5 + p.ph) % 1, x = Math.round(kx + 16 + a * p.sp * 1.7), y = Math.round(ky + p.y - a * 6 + Math.sin((a + p.ph) * 9) * 1.5); if (x > W - 1) return;
-    const tw = Math.sin((a * 5 + p.ph) * 6.28) > -0.3; c.globalAlpha = a < 0.75 ? 1 : Math.max(0, (1 - a) / 0.25); c.fillStyle = p.col;
-    if (p.big && a < 0.6 && tw) { c.fillRect(x, y - 2, 1, 5); c.fillRect(x - 2, y, 5, 1); c.fillStyle = '#ffffff'; c.fillRect(x, y, 1, 1); }
-    else if (a < 0.8 && tw) { c.fillRect(x, y - 1, 1, 3); c.fillRect(x - 1, y, 3, 1); }
-    else c.fillRect(x, y, 1, 1); });
-  c.globalAlpha = 1;
-}
 const artOf = id => id && ITEM[id] ? (ITEM[id].art || ITEM[id]) : null;
-function kidLook(over) { const e = Object.assign({}, S.eq, over); return { hair: artOf(e.hair) || ART.hairs[0], hat: artOf(e.hat), acc: artOf(e.acc), out: artOf(e.out) || ART.outs[0], leg: !!(ITEM[e.out] && ITEM[e.out].rar === 3) }; }
+function kidLook(over) { const e = Object.assign({}, S.eq, over); return { hair: artOf(e.hair) || ART.hairs[0], hat: artOf(e.hat), acc: artOf(e.acc), out: artOf(e.out) || ART.outs[0] }; }
 function dogLook(over, fur) { const e = Object.assign({}, S.eq, over); return { fur: fur == null ? S.dog : fur, hat: artOf(e.dhat), out: artOf(e.dout), sock: artOf(e.dsock), tail: artOf(e.dtail) }; }
 
 /* 시간대: 해 뜨는 시각과 지는 시각을 계산한다. 위치 권한 없이 시간대(타임존)로 어림한다 */
@@ -1212,7 +1203,7 @@ function pushWidget() { if (!NATIVE || !Health || !Health.setWidget) return; let
 /* 오늘의 상점: 날짜로 정해지는 6개 */
 function deals() {
   const k = dkey(); let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const pool = ITEMS.filter(i => i.who !== 'bg' && i.rar >= 0 && !SETPIECE.has(i.id)), out = []; kind = it => it.slot + '|' + (it.g || it.shape || it.id), seen = new Set();   // 같은 종류(색만 다른 마법사 모자 둘 같은 것)는 하루에 하나만
+  const pool = ITEMS.filter(i => i.who !== 'bg' && i.rar >= 0 && i.rar < 3 && !SETPIECE.has(i.id)), out = []; kind = it => it.slot + '|' + (it.g || it.shape || it.id), seen = new Set();   // 같은 종류(색만 다른 마법사 모자 둘 같은 것)는 하루에 하나만
   for (let n = 0; out.length < CONFIG.dealCount && n < 2000; n++) { const it = pool[Math.floor(rnd() * pool.length)], kd = kind(it); if (n < 1500 ? seen.has(kd) : out.includes(it)) continue; seen.add(kd); out.push(it); } return out;
 }
 const dealPrice = it => Math.ceil(priceOf(it) * (1 - CONFIG.dealOff));
@@ -1308,7 +1299,7 @@ function wearLent(id) { const it = ITEM[id], slot = it.slot; if (!S.base) S.base
   if (!(slot in S.base) && (!cur || isOwned(ITEM[cur]))) S.base[slot] = cur || null; S.eq[slot] = id; }
 function unwearLent(slot) { const b = S.base && S.base[slot]; if (b && ITEM[b] && isOwned(ITEM[b])) S.eq[slot] = b; else if (DEF_EQ[slot] && REQ[slot]) S.eq[slot] = DEF_EQ[slot]; else delete S.eq[slot]; if (S.base) delete S.base[slot]; }
 function setLeft(x) { return x.items.filter(id => !isOwned(ITEM[id])); }
-function tryIds() { return tryIds0().filter(id => !setOnly(ITEM[id])); }
+function tryIds() { return tryIds0().filter(id => !setOnly(ITEM[id]) && !legOnly(ITEM[id])); }
 function tryIds0() {   // 미리보기 중에 돈을 내야 하는 것. 세트의 남은 아이템을 전부 골랐으면 그 배경은 덤으로 열리니 뺀다
   if (passOn()) { const ids = lentIds(), bg = ids.find(id => ITEM[id].who === 'bg'), x = bg && SETOF[bg]; return x && setLeft(x).every(id => ids.includes(id)) ? ids.filter(id => id !== bg) : ids; }
   const ids = Object.values(TRY), x = TRY.bg && SETOF[TRY.bg];
@@ -1325,7 +1316,7 @@ function checkSets() {   // 세트를 다 모았으면 배경을 준다
 function itemCard(it) {
   const own = isOwned(it), eq = S.eq[it.slot] === it.id, sel = TRY[it.slot] === it.id;
   return '<div class="it' + (eq && !TRY[it.slot] ? ' eq' : '') + (sel ? ' sel' : '') + '" role="button" tabindex="0" data-item="' + it.id + '" aria-label="' + it.name + '">' + (eq ? '<span class="chk">✓</span>' : '') + '<canvas width="24" height="24"></canvas>' +
-    (own ? '<span class="pr own">보유</span>' : setOnly(it) ? '<span class="pr setp">세트</span>' : '<span class="pr">' + LEAF + priceOf(it) + '</span>') + '<i class="rb" style="background:' + rarColor(it) + '"></i></div>';
+    (own ? '<span class="pr own">보유</span>' : setOnly(it) ? '<span class="pr setp">세트</span>' : legOnly(it) ? '<span class="pr legp">뽑기</span>' : '<span class="pr">' + LEAF + priceOf(it) + '</span>') + '<i class="rb" style="background:' + rarColor(it) + '"></i></div>';
 }
 function renderCloset() {
   const cost = tryCost(), el = $('s-closet'); let h = '';
@@ -1414,7 +1405,7 @@ function renderShop() {
   const d = day(); let h = '<div class="top"><h1>상점</h1>' + pillHTML() + '</div>';
   { const left = setPool().length, tot = SETPIECE.size;
     h += '<h3>세트상자<small>세트 조각 ' + (tot - left) + ' / ' + tot + '</small></h3><button class="setbx" data-act="setbox"' + (left ? '' : ' disabled') + '><img src="' + ART.box[2] + '" alt=""><span><b>세트상자</b><small>' + (left ? '아직 없는 세트 조각이 하나 나와요' : '세트 조각을 다 모았어요') + '</small></span><span class="btn sm">' + LEAF + CONFIG.setBox.cost + '</span></button>'; }
-  h += '<h3>랜덤박스<button data-act="odds">확률 보기</button></h3><div class="row4">' + CONFIG.boxes.map((b, i) => '<button class="bx ' + b.cls + '" data-box="' + i + '"' + (boxPool(b.min).length ? '' : ' disabled') + '><img src="' + ART.box[i] + '" alt=""><b>' + b.name + '</b><small>' + (boxPool(b.min).length ? b.sub : '다 모았어요') + '</small><span class="btn sm">' + LEAF + b.cost + '</span></button>').join('') + '</div>';
+  h += '<h3>랜덤박스<button data-act="odds">확률 보기</button></h3><div class="row4">' + CONFIG.boxes.map((b, i) => '<button class="bx ' + b.cls + '" data-box="' + i + '"' + (boxPool(b.min).length && !legBoxDone(i) ? '' : ' disabled') + '><img src="' + ART.box[i] + '" alt=""><b>' + b.name + '</b><small>' + (!boxPool(b.min).length ? '다 모았어요' : legBoxDone(i) ? '내일 또 열어요' : b.sub) + '</small><span class="btn sm">' + LEAF + b.cost + '</span></button>').join('') + '</div>';
   h += '<h3>오늘의 상점<small>' + Math.round(CONFIG.dealOff * 100) + '% 할인 · 자정에 바뀌어요</small></h3><div class="deal">' + deals().map(it => '<button class="it" data-deal="' + it.id + '"' + (isOwned(it) ? ' disabled' : '') + '><canvas width="24" height="24"></canvas>' + (isOwned(it) ? '<span class="pr own">보유</span>' : '<span class="pr">' + LEAF + dealPrice(it) + ' <s>' + priceOf(it) + '</s></span>') + '<i class="rb" style="background:' + rarColor(it) + '"></i></button>').join('') + '</div>';
   { const on = passOn(), trial = !S.passTrialUsed;   // 자유이용권은 광고 보기 왼쪽 칸
     h += '<h3>자유이용권 · 무료 나뭇잎</h3><div class="free"><button class="passbtn half' + (on ? ' on' : '') + '" data-act="passinfo"><b>' + (on ? '자유이용권 이용중' : '자유이용권') + '</b><span>' + (on ? (S.pass.cancel ? fmtDate(S.pass.next) + '까지' : '자세히') : trial ? CONFIG.pass.trialDays + '일 무료로 시작' : '월 ' + fmt(CONFIG.pass.krw) + '원') + ' ›</span></button>' +
@@ -1439,8 +1430,10 @@ function showOdds() {
   let t = '<h2>랜덤박스 확률</h2><table><tr><th>상자</th>' + RAR.map(r => '<th>' + r.k + '</th>').join('') + '</tr>' + CONFIG.boxes.map(b => '<tr><td>' + b.name + '</td>' + b.odds.map(o => '<td>' + (o ? o + '%' : '-') + '</td>').join('') + '</tr>').join('') + '</table>';
   modal(t + '<p class="muted" style="font-size:12px">이미 가진 아이템은 나오지 않아요. 한 등급을 다 모으면 그 위 등급이 나와요.<br>세트 조각은 세트상자에서만 나와요. 아직 없는 조각 가운데 하나가 같은 확률로 나와요.</p>');
 }
+const legBoxDone = bi => CONFIG.boxes[bi].min === 3 && (day().lb || 0) >= CONFIG.legBoxPerDay;   // 전설상자는 하루에 한 번만
 function openBox(bi, sure) {
   const b = CONFIG.boxes[bi], pool = boxPool(b.min); if (!pool.length) return;
+  if (legBoxDone(bi)) { toast('전설상자는 하루에 한 번만 열 수 있어요'); return; }
   if (S.leaves < b.cost) { toast('나뭇잎이 ' + (b.cost - S.leaves) + '장 모자라요'); return; }
   if (!sure) {   // 잘못 눌러 나뭇잎을 쓰지 않도록 한 번 묻는다. 나뭇잎 버튼을 눌러야 열린다
     modal('<img src="' + ART.box[bi] + '" alt="" style="width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto 6px"><h2>' + b.name + '를 여시겠습니까?</h2><p>' + b.sub + ' 아이템이 하나 나와요.<br>나뭇잎 ' + b.cost + '장을 써요.</p>',
@@ -1449,7 +1442,7 @@ function openBox(bi, sure) {
   let r = Math.random() * 100, tier = b.min; for (let i = 0; i < 4; i++) { if (r < b.odds[i]) { tier = i; break; } r -= b.odds[i]; }
   const has = t => pool.some(i => i.rar === t); let t = tier; while (t <= 3 && !has(t)) t++; if (t > 3) { t = tier; while (t >= b.min && !has(t)) t--; }
   const cand = pool.filter(i => i.rar === t), it = cand[Math.floor(Math.random() * cand.length)];
-  S.leaves -= b.cost; S.boxes++; if (bi === 3) S.legBox++; S.owned.push(it.id); save(); renderTop();
+  S.leaves -= b.cost; S.boxes++; if (bi === 3) { S.legBox++; day().lb = (day().lb || 0) + 1; } S.owned.push(it.id); save(); renderTop();
   modal('<h2>' + b.name + '</h2><img class="shake" src="' + ART.box[bi] + '" alt="" style="width:96px;image-rendering:pixelated;margin:14px auto;display:block"><p>두근두근…</p>', []);
   setTimeout(() => fireworks(innerWidth / 2, innerHeight / 2), 800);
   setTimeout(() => modal('<h2>' + it.name + '</h2><canvas width="24" height="24"></canvas><p><span class="rar" style="background:' + RAR[it.rar].c + '">' + RAR[it.rar].k + '</span></p>',

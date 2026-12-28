@@ -459,7 +459,7 @@ const I18N = (() => {
     R(n + ' 전부 구매', a => a + ' Buy all'), R(n + ' 소장', a => a + ' Keep'), R('내 코디 ' + n, a => 'My look ' + a), R('내 코디 ' + n + '에 저장했어요', a => 'Saved to My look ' + a), R('내 코디 ' + n + '번으로 갈아입었어요', a => 'Changed into My look ' + a),
     R(n + '보 걷기', a => 'Walk ' + a + ' steps'), R('이번 주 ' + n + '보', a => a + ' steps this week'), R('이번 달 ' + n + '보', a => a + ' steps this month'), R('누적 ' + n + '보', a => a + ' steps in total'), R('하루 ' + n + '보', a => a + ' steps in a day'),
     R(n + '보 넘긴 날 ' + n + '일', (a, b) => b + ' days over ' + a + ' steps'), R(n + '보 넘긴 날', a => 'Days over ' + a + ' steps'), R(n + '일 연속 ' + n + '보', (a, b) => b + ' steps, ' + a + ' days in a row'), R('출석 ' + n + '일', a => 'Check in ' + a + ' days'),
-    R('누적 출석 ' + n + '일', a => a + ' check-ins in total'), R('쓰다듬기 ' + n + '번', a => 'Pet ' + a + (a === '1' ? ' time' : ' times')), R('누적 쓰다듬기 ' + n + '번', a => 'Pet ' + a + ' times in total'), R('친밀도 ' + n, a => 'Friendship ' + a), R('(.+)의 이야기', a => tr(a) + "'s story"), R('친밀도 ' + n + '에 열려요', a => 'Opens at friendship ' + a), R(n + ' 미리 열기', a => a + ' Open early'), R('모은 물건 ' + n + ' / ' + n, (a, b) => 'Collected ' + a + ' / ' + b), R('(흔함|드묾|귀함) ×' + n, (a, b) => tr(a) + ' ×' + b), R('만난 개 ' + n + ' · 이름을 아는 개 ' + n, (a, b) => 'Met ' + a + ' · names known ' + b), R('친밀도 \\+' + n, a => 'Friendship +' + a), R('오늘 ' + n + ' / ' + n + ' · 친밀도가 올라요', (a, b) => 'Today ' + a + ' / ' + b + ' · raises friendship'), R('제일 좋아하는 간식이었어요!  \\(친밀도 \\+' + n + '\\)', a => 'That was its favorite!  (friendship +' + a + ')'), R('맛있게 먹었어요\\.  \\(친밀도 \\+' + n + '\\)', a => 'It enjoyed that.  (friendship +' + a + ')'),
+    R('누적 출석 ' + n + '일', a => a + ' check-ins in total'), R('쓰다듬기 ' + n + '번', a => 'Pet ' + a + (a === '1' ? ' time' : ' times')), R('누적 쓰다듬기 ' + n + '번', a => 'Pet ' + a + ' times in total'), R('친밀도 ' + n + ' / ' + n, (a, b) => 'Friendship ' + a + ' / ' + b), R('친밀도 ' + n, a => 'Friendship ' + a), R('(.+)의 이야기', a => tr(a) + "'s story"), R('친밀도 ' + n + '에 열려요', a => 'Opens at friendship ' + a), R(n + ' 미리 열기', a => a + ' Open early'), R('모은 물건 ' + n + ' / ' + n, (a, b) => 'Collected ' + a + ' / ' + b), R('(흔함|드묾|귀함) ×' + n, (a, b) => tr(a) + ' ×' + b), R('만난 개 ' + n + ' · 이름을 아는 개 ' + n, (a, b) => 'Met ' + a + ' · names known ' + b), R('친밀도 \\+' + n, a => 'Friendship +' + a), R('오늘 ' + n + ' / ' + n + ' · 친밀도가 올라요', (a, b) => 'Today ' + a + ' / ' + b + ' · raises friendship'), R('제일 좋아하는 간식이었어요!  \\(친밀도 \\+' + n + '\\)', a => 'That was its favorite!  (friendship +' + a + ')'), R('맛있게 먹었어요\\.  \\(친밀도 \\+' + n + '\\)', a => 'It enjoyed that.  (friendship +' + a + ')'),
     R('광고 ' + n + '번 보기', a => 'Watch ' + a + (a === '1' ? ' ad' : ' ads')), R('깜짝 미션 ' + n + '개 완료', a => 'Finish ' + a + ' surprise missions'), R('아이템 ' + n + '개 모으기', a => 'Collect ' + a + ' items'), R('아이템 ' + n + '개', a => a + ' items'),
     R('헤어 ' + n + '개 모으기', a => 'Collect ' + a + ' hairstyles'), R('모자 ' + n + '개 모으기', a => 'Collect ' + a + ' hats'), R('옷 ' + n + '개 모으기', a => 'Collect ' + a + ' outfits'), R('전설 아이템 ' + n + '개 갖기', a => 'Own ' + a + ' legendary item'),
     R('배경 ' + n + '개 사기', a => 'Buy ' + a + ' scene'), R('배경 ' + n + '개 모으기', a => 'Collect ' + a + ' scenes'), R('배경 ' + n + '개 전부 모으기', a => 'Collect all ' + a + ' scenes'), R('랜덤박스 ' + n + '개 열기', a => 'Open ' + a + ' boxes'), R('전설 상자 ' + n + '개 열기', a => 'Open ' + a + ' Legend Box'),
@@ -540,7 +540,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 69;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 70;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -1236,8 +1236,9 @@ function renderHome() {
     return '<button class="ms' + (got ? ' on' : rdy ? ' rdy' : '') + '"' + (rdy ? ' data-ms="' + ms + '" aria-label="나뭇잎 받기"' : ' disabled') + ' style="left:' + (ms / max * 100) + '%"><span class="dot">' + (got ? '✓' : LEAF) + '</span>' + (ms === 20000 && !got ? '<em>+5</em>' : '') + '</button>'; }).join('');
   $('barLab').innerHTML = '<span>0</span><span>' + fmt(max / 2) + '</span><span>' + fmt(max) + '</span>';
   $('dogName').textContent = dogName(S.dog);
-  if (dog.known) { $('loveBar').style.width = (dog.love % 100) + '%'; $('loveText').textContent = '친밀도 ' + fmt(dog.love); }
-  else { const n = attStreak(); $('loveBar').style.width = ((n % 10 || (n ? 10 : 0)) * 10) + '%'; $('loveText').textContent = '연속 출석 ' + n + '일'; }
+  if (dog.known) { const n = storyOpen(S.dog), L = STORY_AT.length, lo = n ? STORY_AT[n - 1] : 0, hi = STORY_AT[Math.min(n, L - 1)];   /* 막대는 다음 이야기까지. 꽉 차면 한 줄이 열리고 다시 0부터 */
+    $('loveBar').style.width = (n >= L ? 100 : Math.max(0, Math.min(100, (dog.love - lo) / (hi - lo) * 100))) + '%'; $('loveText').textContent = n < L ? fmt(dog.love) + ' / ' + fmt(hi) : '친밀도 ' + fmt(dog.love); }   /* 글자가 길면 막대가 너무 짧아져서 숫자만 */
+  else { const n = attStreak(); $('loveBar').style.width = Math.min(100, (dog.steps || 0) / CONFIG.revealSteps * 100) + '%';   /* 이름을 모를 때 막대는 이름을 알기까지(숫자는 안 보여준다) */ $('loveText').textContent = '연속 출석 ' + n + '일'; }
   $('petTag').hidden = !(petReady() || surNeedsPet());
   const qn = qAvail(); document.querySelectorAll('.qb').forEach((b, i) => b.classList.toggle('on', i < qn));
   { const show = S.dogs.length < CONFIG.maxDogs; $('qprog').hidden = !show; if (show) { $('qprogBar').style.width = Math.min(100, S.qTaps / CONFIG.qGoal * 100) + '%'; $('qprogText').textContent = '새 모르는개까지 ' + S.qTaps + ' / ' + CONFIG.qGoal; } }

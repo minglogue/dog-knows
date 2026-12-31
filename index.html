@@ -540,7 +540,7 @@ const CONFIG = {
   dealCount: 6, dealOff: 0.3,                           // 오늘의 상점: 매일 6개, 30% 할인
   attForgive: 1                                         // 연속 출석: 한 달에 하루는 봐준다
 };
-const WEB_V = 73;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
+const WEB_V = 74;   // 화면 버전. 앱에 넣을 때 build.sh가 숫자를 채운다
 const RAR = [{ k: '일반', c: '#8a8f98' }, { k: '희귀', c: '#3f7bd9' }, { k: '에픽', c: '#8a4fd6' }, { k: '전설', c: '#d1930f' }];
 const BASEC = '#5cc24e';
 const LEAF = '<svg class="leaf"><use href="#leaf"/></svg>';
@@ -649,6 +649,15 @@ SETS.forEach(x => { x.cost = x.items.reduce((n, id) => n + priceOf0(ITEM[id]), 0
 const SLOTS = { p: [['hair', '헤어'], ['hat', '모자'], ['acc', '악세서리'], ['out', '옷']], d: [['dhat', '모자'], ['dout', '옷'], ['dsock', '양말'], ['dtail', '꼬리']] };
 const REQ = { hair: 1, out: 1, bg: 1 };     // 벗을 수 없는 부위
 const DEF_EQ = { hair: 'h01', out: 'o00', dout: 'dv0', bg: 'bg0' };
+/* 개 옷은 개마다 따로 기억한다. S.eq에는 지금 같이 걷는 개의 옷이 들어 있고, 다른 개의 옷은 S.dogEq[개 번호]에 둔다(없으면 기본 옷).
+   같은 아이템을 여러 개가 같이 입어도 된다. 화면 73까지 입혀 둔 옷은 그때 같이 걷던 개의 것으로 남는다 */
+const DOG_SLOTS = ['dhat', 'dout', 'dsock', 'dtail'];
+function dogEqOf(i) { const o = {}, d = (S.dogEq && S.dogEq[i]) || { dout: DEF_EQ.dout }; DOG_SLOTS.forEach(s => { const it = ITEM[d[s]]; o[s] = it && (isOwned(it) || passOn()) ? d[s] : undefined; }); return o; }
+function setDog(i) { if (i === S.dog) return; if (!S.dogEq) S.dogEq = {}; const keep = {}, kb = {};
+  DOG_SLOTS.forEach(s => { if (S.eq[s]) keep[s] = S.eq[s]; if (S.base && s in S.base) kb[s] = S.base[s]; }); if (Object.keys(kb).length) keep.base = kb; S.dogEq[S.dog] = keep;
+  const n = S.dogEq[i] || {}, nx = dogEqOf(i); S.dog = i;
+  DOG_SLOTS.forEach(s => { if (nx[s]) S.eq[s] = nx[s]; else delete S.eq[s]; if (S.base) { delete S.base[s]; if (n.base && s in n.base) S.base[s] = n.base[s]; } });
+  delete S.dogEq[i]; }
 const FUR = [{ f: '#ffffff', g: '#e4e2f0' }, { f: '#ffe7bf', g: '#efc98f' }, { f: '#d5d8e6', g: '#aab0c6' },   // 0 하양, 1 크림, 2 회색
   { f: '#c99a6b', g: '#a87648' }, { f: '#f0c27a', g: '#d39a4e' }, { f: '#ffffff', g: '#b98058' }, { f: '#ffe7bf', g: '#b98058' },
   { f: '#f3b98a', g: '#d98f5c' }, { f: '#b9bccb', g: '#8d91a6' }, { f: '#ffffff', g: '#ffe7bf' }, { f: '#a8795a', g: '#7d5540' },
@@ -685,6 +694,7 @@ function load(extra) {
   S.eq = Object.assign({}, DEF_EQ, S.eq); for (const k of Object.keys(S.eq)) if (AL[S.eq[k]]) S.eq[k] = AL[S.eq[k]];
   if (S.base) for (const k of Object.keys(S.base)) if (AL[S.base[k]]) S.base[k] = AL[S.base[k]];
   for (const k of Object.keys(S.eq)) if (!ITEM[S.eq[k]]) delete S.eq[k];
+  if (S.dogEq) for (const i of Object.keys(S.dogEq)) { const d = S.dogEq[i]; for (const k of DOG_SLOTS) { if (AL[d[k]]) d[k] = AL[d[k]]; if (d[k] && !ITEM[d[k]]) delete d[k]; } }
   if (Array.isArray(S.fits)) S.fits = S.fits.map(f => { if (!f) return null; for (const k of Object.keys(f)) { if (AL[f[k]]) f[k] = AL[f[k]]; if (!ITEM[f[k]]) delete f[k]; } return f; });
   S.eq = Object.assign({}, DEF_EQ, S.eq);
   if (S.dog >= S.dogs.length) S.dog = 0;
@@ -1240,7 +1250,7 @@ function setFx(c, key, who, kx, dx, oy, f) {
 }
 const artOf = id => id && ITEM[id] ? (ITEM[id].art || ITEM[id]) : null;
 function kidLook(over) { const e = Object.assign({}, S.eq, over); return { hair: artOf(e.hair) || ART.hairs[0], hat: artOf(e.hat), acc: artOf(e.acc), out: artOf(e.out) || ART.outs[0], fx: setFxKey(e) }; }
-function dogLook(over, fur) { const e = Object.assign({}, S.eq, over); return { fur: fur == null ? S.dog : fur, hat: artOf(e.dhat), out: artOf(e.dout), sock: artOf(e.dsock), tail: artOf(e.dtail) }; }
+function dogLook(over, fur) { const e = Object.assign({}, S.eq, fur != null && fur !== S.dog ? dogEqOf(fur) : null, over);   /* 다른 개는 그 개가 입던 옷으로 그린다 */ return { fur: fur == null ? S.dog : fur, hat: artOf(e.dhat), out: artOf(e.dout), sock: artOf(e.dsock), tail: artOf(e.dtail) }; }
 
 /* 시간대: 해 뜨는 시각과 지는 시각을 계산한다. 위치 권한 없이 시간대(타임존)로 어림한다 */
 function sunTimes(d) {
@@ -1355,7 +1365,7 @@ function storyBook(pick) {   // pick = 만난 개들에서 누른 개. 없으면
   const can = d.known && n < L && STORY_BUY[n] > 0 && Date.now() - (d.storyT || Date.now()) >= STORY_WAIT;   // 일주일째 다음 줄을 못 열었으면 나뭇잎으로 열 수 있다
   if (!d.known) h = '<p class="muted">이름을 알게 되면 이야기가 열려요.</p>';
   else for (let i = 0; i < L; i++) h += i < n ? '<p class="stline">' + storyLine(di, i) + '</p>' : '<p class="stline lock">친밀도 ' + fmt(STORY_AT[i]) + '에 열려요' + (i === n && can ? '<br><button class="btn sm" id="stBuy">' + LEAF + STORY_BUY[n] + ' 미리 열기</button>' : '') + '</p>';
-  modal('<h2>' + (d.known ? CONFIG.dogNames[di] + '의 이야기' : '이야기') + '</h2><canvas width="24" height="24"></canvas><p class="muted">' + PACKS[DOGS[di].pack] + '</p>' + h, di === S.dog ? [['닫기', null]] : [['닫기', null, 'white'], ['같이 걷기', () => { S.dog = di; save(); refresh(); if (cur === 'mission') renderMission(); }]], m => { dogThumb(m.querySelector('canvas'), dogLook({}, di));
+  modal('<h2>' + (d.known ? CONFIG.dogNames[di] + '의 이야기' : '이야기') + '</h2><canvas width="24" height="24"></canvas><p class="muted">' + PACKS[DOGS[di].pack] + '</p>' + h, di === S.dog ? [['닫기', null]] : [['닫기', null, 'white'], ['같이 걷기', () => { setDog(di); save(); refresh(); if (cur === 'mission') renderMission(); }]], m => { dogThumb(m.querySelector('canvas'), dogLook({}, di));
     const b = m.querySelector('#stBuy'); if (b) b.onclick = () => { const cost = STORY_BUY[n]; if (S.leaves < cost) { toast('나뭇잎이 ' + (cost - S.leaves) + '장 모자라요'); return; } S.leaves -= cost; d.sb = n + 1; save(); $('overlay').classList.remove('on'); refresh(); }; });
 }
 function dogBookHTML() {   // 만난 개들: 무리별로. 아직 못 만난 자리는 ???. 미션 화면의 네 번째 탭에서 보여 준다
@@ -1526,7 +1536,7 @@ function qTap() { buzz('light');
   if (qAvail() <= 0) return; day().q++; S.qTaps++; burst(tapX, tapY, ['#ffd24d', '#fff3b0', '#ffffff'], 10, 40);
   if (S.qTaps >= CONFIG.qGoal && S.dogs.length < CONFIG.maxDogs) { S.qTaps = 0; const i = S.dogs.length; S.dogs.push({ love: 0, rem: 0, known: false, met: dkey() }); save();
     modal('<h2>모르는개가 나타났어요</h2><canvas width="24" height="24"></canvas><p>풀숲에서 처음 보는 개가 나왔어요.<br>같이 걸으면 이름을 알 수 있을지도 몰라요.</p>',
-      [['나중에', null, 'white'], ['같이 걷기', () => { S.dog = i; save(); refresh(); }]], m => dogThumb(m.querySelector('canvas'), dogLook({}, i)));
+      [['나중에', null, 'white'], ['같이 걷기', () => { setDog(i); save(); refresh(); }]], m => dogThumb(m.querySelector('canvas'), dogLook({}, i)));
   } else if (Math.random() < CONFIG.qLeafChance) { giveLeaves(1); say('어? 나뭇잎이 떨어져 있다. (나뭇잎 +1)'); }
   else say(Q_LINES[Math.floor(Math.random() * Q_LINES.length)]);
   save(); refresh();
@@ -1598,6 +1608,8 @@ function passCancel() { const p = S.pass; if (!p || !p.on) return; modal('<h2>�
 function passSettle() {   // 이용권이 없는데 소장하지 않은 것을 입고 있으면 전에 입던 내 것으로 되돌린다
   if (passOn()) return; let ch = false; const base = S.base || {};
   Object.keys(S.eq).forEach(slot => { const it = ITEM[S.eq[slot]]; if (it && isOwned(it)) return; const b = base[slot] && ITEM[base[slot]] && isOwned(ITEM[base[slot]]) ? base[slot] : DEF_EQ[slot]; if (b) S.eq[slot] = b; else delete S.eq[slot]; ch = true; });
+  if (S.dogEq) Object.keys(S.dogEq).forEach(i => { const d = S.dogEq[i], b = d.base || {};   // 다른 개가 입고 있던 것도 같이 되돌린다
+    DOG_SLOTS.forEach(s => { const it = ITEM[d[s]]; if (!d[s] || (it && isOwned(it))) return; const r = b[s] && ITEM[b[s]] && isOwned(ITEM[b[s]]) ? b[s] : DEF_EQ[s]; if (r) d[s] = r; else delete d[s]; ch = true; }); if (d.base) { delete d.base; ch = true; } });
   if (ch || S.base) { S.base = {}; save(); } return ch;
 }
 const fmtDate = t => { const d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
@@ -1996,7 +2008,7 @@ $('main').addEventListener('click', e => {
   else if (d.filt) { filt = d.filt; grp = '전체'; shown = 60; chipReset = true; renderCloset(); }
   else if (d.grp) { grp = d.grp; shown = 60; renderCloset(); }
   else if (d.own) { ownOnly = !ownOnly; shown = 60; renderCloset(); }
-  else if (d.dog) { S.dog = +d.dog; save(); refresh(); }
+  else if (d.dog) { setDog(+d.dog); save(); refresh(); }
   else if (d.box) openBox(+d.box);
   else if (d.bundle) { const b = CONFIG.bundles[+d.bundle]; giveLeaves(b.n, '(테스트 결제) 나뭇잎 +' + b.n); refresh(); }
   else if (d.claim) { const rowEl = t.closest('.mi'), code = d.claim; if (!rowEl || rowEl.classList.contains('pop')) return; t.disabled = true;   // 반짝하고 사라진 뒤, 새 미션이 아래에서 올라온다
